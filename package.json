@@ -1,19 +1,10 @@
 {
-  "name": "dispensary-math-app",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "budmath",
+  "version": "2.0.0",
+  "description": "Counter-first dispensary calculator suite",
+  "private": true,
   "scripts": {
-    "build": "tailwindcss -i ./styles.css -o ./dist/styles.css --watch",
-    "build:css": "postcss styles.css -o public/styles.css"
+    "test": "node --test js/math.test.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.47",
-    "postcss-cli": "^11.0.0",
-    "tailwindcss": "^3.4.14"
-  }
+  "license": "ISC"
 }
