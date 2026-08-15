@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -9,49 +9,54 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-P34MQB8W');</script>
     <!-- End Google Tag Manager -->
-    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+    <script>
+        if (localStorage.getItem('darkMode') !== 'disabled') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
     <!-- Primary Meta Tags -->
-    <title>BudMath - Cannabis Dispensary Calculator | Ounce to Gram Converter</title>
-    <meta name="title" content="BudMath - Cannabis Dispensary Calculator | Ounce to Gram Converter">
-    <meta name="description" content="Free online calculator for cannabis measurements. Convert ounces to grams, calculate eighths, quarters, and halves easily. Perfect for dispensaries and consumers.">
-    <meta name="keywords" content="cannabis calculator, dispensary math, ounce to gram converter, marijuana measurements, weed calculator, cannabis conversion tool">
-    
+    <title>BudMath — Dispensary Calculator Suite</title>
+    <meta name="title" content="BudMath — Dispensary Calculator Suite">
+    <meta name="description" content="Free dispensary calculator. Portion leftover ounces into eighths, quarters, and prerolls. Convert retail units, compare $/g and $/mg THC, and estimate stash days.">
+    <meta name="keywords" content="cannabis calculator, dispensary math, ounce to gram converter, eighths quarters prerolls, price per mg THC, weed calculator">
+
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23141f16' width='32' height='32' rx='6'/%3E%3Cpath fill='%23a8ff5b' d='M16 6c-3 5-8 7-8 12a8 8 0 1 0 16 0c0-5-5-7-8-12z'/%3E%3C/svg%3E">
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.budmath.com/">
-    <meta property="og:title" content="BudMath - Cannabis Dispensary Calculator">
-    <meta property="og:description" content="Free online calculator for cannabis measurements. Convert ounces to grams, calculate eighths, quarters, and halves easily.">
+    <meta property="og:title" content="BudMath — Dispensary Calculator Suite">
+    <meta property="og:description" content="Portion leftover ounces, convert retail units, and compare cannabis value. Free, no account.">
     <meta property="og:image" content="https://www.budmath.com/budmath-social-share.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://www.budmath.com/">
-    <meta property="twitter:title" content="BudMath - Cannabis Dispensary Calculator">
-    <meta property="twitter:description" content="Free online calculator for cannabis measurements. Convert ounces to grams, calculate eighths, quarters, and halves easily.">
+    <meta property="twitter:title" content="BudMath — Dispensary Calculator Suite">
+    <meta property="twitter:description" content="Portion leftover ounces, convert retail units, and compare cannabis value. Free, no account.">
     <meta property="twitter:image" content="https://www.budmath.com/budmath-social-share.png">
 
-    <!-- Canonical URL -->
     <link rel="canonical" href="https://www.budmath.com/">
 
-    <!-- Existing CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     <link href="styles.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Structured Data -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "BudMath",
         "url": "https://www.budmath.com",
-        "description": "Free online calculator for cannabis measurements. Convert ounces to grams, calculate eighths, quarters, and halves easily.",
+        "description": "Dispensary calculator suite for portioning leftover flower, converting retail units, comparing price per gram and per milligram of THC, and estimating stash duration.",
         "applicationCategory": "CalculatorApplication",
         "operatingSystem": "Any",
         "offers": {
@@ -63,53 +68,152 @@
     }
     </script>
 
-    <!-- PWA Support -->
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#1b1f1c">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BudMath">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-200">
-    <!-- Google Tag Manager (noscript) -->
+<body class="page">
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P34MQB8W"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
 
-    <div class="container mx-auto px-4 py-8 max-w-md">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div class="flex justify-between items-center">
-                <div class="flex items-center">
-                    <img src="budmath-logo-01.png" alt="BudMath Logo" class="h-8 w-auto mr-2">
+    <div class="stage">
+        <main class="scale" id="scale">
+            <span class="screw screw--tl" aria-hidden="true"></span>
+            <span class="screw screw--tr" aria-hidden="true"></span>
+            <span class="screw screw--bl" aria-hidden="true"></span>
+            <span class="screw screw--br" aria-hidden="true"></span>
+
+            <header class="scale__header">
+                <div class="brand">
+                    <i class="fas fa-cannabis brand__leaf" aria-hidden="true"></i>
+                    <div>
+                        <h1 class="brand__name">BudMath</h1>
+                        <p class="brand__tag" id="brandTag">Dispensary Scale · Portion</p>
+                    </div>
                 </div>
-            </div>
-
-            <div class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <label class="block text-gray-700 dark:text-gray-300">Amount Remaining (oz)</label>
-                    <button id="darkModeToggle" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 ml-4">
-                        <svg class="w-6 h-6 text-gray-800 dark:text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                    </button>
-                </div>
-                <input type="number" id="amountRemaining" step="0.01" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="0.00">
-
-                <button id="calculateBtn" class="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition-colors">
-                    Calculate
+                <button id="darkModeToggle" class="switch" type="button" aria-label="Toggle backlight" aria-pressed="true">
+                    <svg class="switch__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
                 </button>
+            </header>
 
-                <div id="result" class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-2 border-blue-200 dark:border-blue-800 hidden shadow-md">
-                    <p class="text-gray-800 dark:text-white space-y-2"></p>
+            <nav class="modes" id="modeTabs" role="tablist" aria-label="Calculator mode">
+                <button type="button" class="modes__btn" role="tab" id="tab-portion" data-mode="portion" aria-controls="panel-portion" aria-selected="true">Portion</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-convert" data-mode="convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1">Convert</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-value" data-mode="value" aria-controls="panel-value" aria-selected="false" tabindex="-1">Value</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-stash" data-mode="stash" aria-controls="panel-stash" aria-selected="false" tabindex="-1">Stash</button>
+            </nav>
+
+            <div class="scale__body">
+                <form id="calcForm" novalidate>
+                    <div id="panel-portion" class="panel" role="tabpanel" data-panel="portion" aria-labelledby="tab-portion">
+                        <label class="field-label" for="amountRemaining">Amount remaining</label>
+                        <div class="seg" id="portionUnitSeg" role="group" aria-label="Input unit">
+                            <button type="button" class="seg__btn" data-unit="oz" aria-pressed="true">oz</button>
+                            <button type="button" class="seg__btn" data-unit="g" aria-pressed="false">g</button>
+                            <button type="button" class="seg__btn" data-unit="eighth" aria-pressed="false">eighth</button>
+                        </div>
+                        <div class="readout-input">
+                            <input type="number" id="amountRemaining" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
+                            <span class="readout-input__unit" id="amountUnit">OZ</span>
+                        </div>
+
+                        <p class="field-label field-label--spaced">Preroll size</p>
+                        <div class="seg" id="prerollSeg" role="group" aria-label="Preroll size">
+                            <button type="button" class="seg__btn" data-preroll="0.5" aria-pressed="false">0.5 g</button>
+                            <button type="button" class="seg__btn" data-preroll="0.75" aria-pressed="false">0.75 g</button>
+                            <button type="button" class="seg__btn" data-preroll="1" aria-pressed="true">1 g</button>
+                        </div>
+                    </div>
+
+                    <div id="panel-convert" class="panel hidden" role="tabpanel" data-panel="convert" aria-labelledby="tab-convert" hidden>
+                        <label class="field-label" for="convertAmount">Amount</label>
+                        <div class="readout-input">
+                            <input type="number" id="convertAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
+                        </div>
+                        <div class="convert-row">
+                            <div>
+                                <label class="field-label" for="convertFrom">From</label>
+                                <select id="convertFrom" class="lcd-select"></select>
+                            </div>
+                            <span class="convert-arrow" aria-hidden="true">→</span>
+                            <div>
+                                <label class="field-label" for="convertTo">To</label>
+                                <select id="convertTo" class="lcd-select"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="panel-value" class="panel hidden" role="tabpanel" data-panel="value" aria-labelledby="tab-value" hidden>
+                        <label class="field-label" for="valuePrice">Price</label>
+                        <div class="readout-input">
+                            <span class="readout-input__prefix">$</span>
+                            <input type="number" id="valuePrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
+                        </div>
+                        <div class="field-split">
+                            <div>
+                                <label class="field-label field-label--spaced" for="valueAmount">Weight</label>
+                                <div class="readout-input readout-input--sm">
+                                    <input type="number" id="valueAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="3.5" autocomplete="off">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="field-label field-label--spaced" for="valueUnit">Unit</label>
+                                <select id="valueUnit" class="lcd-select"></select>
+                            </div>
+                        </div>
+                        <label class="field-label field-label--spaced" for="valueThc">THC % <span class="field-optional">(optional)</span></label>
+                        <div class="readout-input">
+                            <input type="number" id="valueThc" step="0.1" min="0" max="100" inputmode="decimal" class="readout-input__field" placeholder="22" autocomplete="off">
+                            <span class="readout-input__unit">%</span>
+                        </div>
+                    </div>
+
+                    <div id="panel-stash" class="panel hidden" role="tabpanel" data-panel="stash" aria-labelledby="tab-stash" hidden>
+                        <div class="field-split">
+                            <div>
+                                <label class="field-label" for="stashAmount">Amount</label>
+                                <div class="readout-input readout-input--sm">
+                                    <input type="number" id="stashAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="7" autocomplete="off">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="field-label" for="stashUnit">Unit</label>
+                                <select id="stashUnit" class="lcd-select"></select>
+                            </div>
+                        </div>
+                        <label class="field-label field-label--spaced" for="stashPrice">Price per gram</label>
+                        <div class="readout-input">
+                            <span class="readout-input__prefix">$</span>
+                            <input type="number" id="stashPrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="10.00" autocomplete="off">
+                        </div>
+                        <label class="field-label field-label--spaced" for="stashDaily">Daily use (g)</label>
+                        <div class="readout-input">
+                            <input type="number" id="stashDaily" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.50" autocomplete="off">
+                            <span class="readout-input__unit">G/DAY</span>
+                        </div>
+                    </div>
+
+                    <button id="calculateBtn" class="btn-calculate" type="submit">Calculate</button>
+                </form>
+
+                <div id="result" class="lcd hidden" aria-live="polite" aria-atomic="true">
+                    <div class="lcd__content"></div>
                 </div>
 
-                <div id="history" class="mt-6">
-                    <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Calculation History</h2>
-                    <div id="historyList" class="space-y-2"></div>
-                </div>
+                <section class="history" id="history">
+                    <h2 class="history__title">Recent</h2>
+                    <div id="historyList" class="history__list"></div>
+                </section>
             </div>
-        </div>
+        </main>
     </div>
-    <script src="gtm-events.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/math.js"></script>
+    <script src="js/gtm.js"></script>
     <script src="app.js"></script>
 </body>
-</html> 
+</html>
