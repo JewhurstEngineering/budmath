@@ -1,0 +1,22 @@
+{
+  "name": "BudMath",
+  "short_name": "BudMath",
+  "description": "Dispensary calculator suite: portion leftover flower, convert retail units, compare $/g and $/mg THC, and estimate stash days.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171a",
+  "theme_color": "#1b1f1c",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
