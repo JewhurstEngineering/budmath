@@ -1,4 +1,4 @@
-const CACHE = 'budmath-v1';
+const CACHE = 'budmath-v2';
 const SHELL = [
     './',
     './index.html',

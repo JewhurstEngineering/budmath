@@ -512,7 +512,22 @@ function bindModeTabs() {
 }
 
 function modeFromHash() {
-    return location.hash.replace('#', '').toLowerCase();
+    const hash = location.hash.replace('#', '').toLowerCase();
+    return MODES.includes(hash) ? hash : null;
+}
+
+function scrollToAbout() {
+    const about = document.getElementById('about');
+    if (about) about.scrollIntoView({ behavior: 'smooth' });
+}
+
+function applyHash() {
+    const hash = location.hash.replace('#', '').toLowerCase();
+    if (MODES.includes(hash)) {
+        setMode(hash, { updateHash: false });
+        return;
+    }
+    if (hash === 'about') scrollToAbout();
 }
 
 function cacheEls() {
@@ -614,6 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadHistory();
     setMode(modeFromHash() || 'portion', { updateHash: false });
     if (!location.hash) history.replaceState(null, '', '#portion');
+    if (location.hash.replace('#', '') === 'about') scrollToAbout();
 
     els.calcForm.addEventListener('submit', (event) => {
         event.preventDefault();
@@ -622,7 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('hashchange', () => {
-        setMode(modeFromHash() || 'portion', { updateHash: false });
+        applyHash();
     });
 
     registerPwa();

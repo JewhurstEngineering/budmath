@@ -745,6 +745,79 @@ body.page {
     padding: 0.5rem 0;
 }
 
+.about-jump {
+    margin: 1.1rem 0 0;
+    text-align: center;
+}
+
+.about-jump a,
+.about a {
+    color: var(--brass);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.about-jump a:hover,
+.about a:hover,
+.about-jump a:focus-visible,
+.about a:focus-visible {
+    text-decoration: underline;
+    outline: none;
+}
+
+.about {
+    margin-top: 2rem;
+    padding: 0 0.5rem 0.5rem;
+}
+
+.about__title {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.about p,
+.about li {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--text-primary);
+}
+
+.about__lede {
+    margin: 0 0 0.75rem;
+}
+
+.about p {
+    margin: 0 0 0.75rem;
+}
+
+.about__tools {
+    margin: 0 0 0.85rem;
+    padding-left: 1.1rem;
+}
+
+.about__tools li {
+    margin: 0.35rem 0;
+}
+
+.about__tools a {
+    font-size: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.about__note {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
 /* --------------------------------------------------------------------------
    Utility
    -------------------------------------------------------------------------- */
