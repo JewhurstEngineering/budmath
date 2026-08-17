@@ -78,6 +78,8 @@ describe('html smoke', () => {
         assert.match(html, /Instrument\+Serif/);
         assert.match(html, /id="tab-lasts"/);
         assert.match(html, /id="bagPrefSeg"/);
+        assert.match(html, /id="themeToggle"/);
+        assert.match(html, /classList\.add\('acid'\)/);
         assert.match(html, /rel="manifest"/);
         assert.match(html, />Save</);
         assert.match(html, /class="more"/);
@@ -94,6 +96,8 @@ describe('html smoke', () => {
         assert.match(app, /calculator_used/);
         assert.match(app, /preferredCombinations/);
         assert.match(app, /bindTape/);
+        assert.match(app, /'acid'/);
+        assert.match(app, /theme_mode/);
         assert.doesNotMatch(app, /ticket__icon/);
     });
 
@@ -106,6 +110,14 @@ describe('html smoke', () => {
         assert.match(html, /FAQPage/);
         assert.match(html, /rel="canonical"/);
         assert.match(html, /How many grams are in an eighth/);
+    });
+
+    it('ships an acid theme next to day and night', () => {
+        const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+        assert.match(css, /:root\.acid/);
+        assert.match(css, /acid-rain/);
+        assert.match(app, /THEME_NEXT_LABEL/);
+        assert.doesNotMatch(html, /id="darkModeToggle"/);
     });
 
     it('ships a 512 icon and social share image', () => {
