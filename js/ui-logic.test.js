@@ -73,12 +73,18 @@ describe('html smoke', () => {
         assert.match(html, /id="tab-breakdown"/);
         assert.match(html, /id="tab-compare"/);
         assert.ok(html.indexOf('id="tab-breakdown"') < html.indexOf('id="tab-compare"'));
-        assert.match(html, /Scale · Breakdown/);
+        assert.match(html, /1 oz = 28 g/);
+        assert.match(html, /id="tape"/);
+        assert.match(html, /Instrument\+Serif/);
         assert.match(html, /id="tab-lasts"/);
         assert.match(html, /id="bagPrefSeg"/);
         assert.match(html, /rel="manifest"/);
-        assert.match(html, /Save result/);
+        assert.match(html, />Save</);
+        assert.match(html, /class="more"/);
+        assert.doesNotMatch(html, /id="tapeRange"/);
+        assert.doesNotMatch(html, /id="ozChip"/);
         assert.doesNotMatch(html, /Dispensary Scale/);
+        assert.doesNotMatch(html, /Scale · Breakdown/);
         assert.doesNotMatch(html, /bags you’d actually sell/);
     });
 
@@ -87,11 +93,8 @@ describe('html smoke', () => {
         assert.doesNotMatch(app, /result_amount/);
         assert.match(app, /calculator_used/);
         assert.match(app, /preferredCombinations/);
-        assert.match(app, /ticket__icon/);
-        assert.match(app, /scale-balanced|M384 32H512/);
-        assert.match(app, /M448 32c0-17\.7-14\.3-32-32-32/);
-        assert.match(app, /M32 32C32 14\.3 46\.3 0 64 0H256/);
-        assert.match(app, /M256 0c5\.3 0 10\.3 2\.7 13\.3 7\.1/);
+        assert.match(app, /bindTape/);
+        assert.doesNotMatch(app, /ticket__icon/);
     });
 
     it('ships crawl files and a search-oriented title', () => {

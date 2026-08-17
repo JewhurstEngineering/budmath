@@ -3,7 +3,10 @@ const {
     BAG_PREFS,
     DEFAULT_BAG_PREF,
     DEFAULT_PREROLL_GRAMS,
-    MODES,
+    GRAMS_PER_EIGHTH,
+    GRAMS_PER_HALF,
+    GRAMS_PER_OZ,
+    GRAMS_PER_QUARTER,
     PREROLL_SIZES,
     UNITS,
     UNIT_ORDER,
@@ -11,6 +14,7 @@ const {
     convertAll,
     formatAmount,
     formatMoney,
+    fromGrams,
     handoffCompareFromLasts,
     handoffLastsFromDeal,
     maxUnits,
@@ -33,18 +37,26 @@ const MODE_LABELS = {
     breakdown: 'Breakdown',
     lasts: 'Lasts',
 };
-const MODE_TAGS = {
-    compare: 'Scale · Compare',
-    convert: 'Scale · Convert',
-    breakdown: 'Scale · Breakdown',
-    lasts: 'Scale · Lasts',
-};
 const MODE_TITLES = {
     breakdown: 'BudMath — Weed Calculator: Eighths, Ounces & $/g',
     convert: 'BudMath — Convert Eighths, Ounces & Grams',
     compare: 'BudMath — Compare Cannabis Price per Gram',
     lasts: 'BudMath — How Long Will This Last?',
 };
+const PRESETS = [
+    { name: 'eighth', oz: 0.125 },
+    { name: 'quarter', oz: 0.25 },
+    { name: 'half', oz: 0.5 },
+    { name: 'ounce', oz: 1 },
+    { name: '2 oz', oz: 2 },
+];
+const YIELD_ROWS = [
+    { key: 'ounces', name: 'ounce', each: `${GRAMS_PER_OZ} g each`, pref: 'ounces' },
+    { key: 'halves', name: 'half', each: `${GRAMS_PER_HALF} g each`, pref: 'halves' },
+    { key: 'quarters', name: 'quarter', each: `${GRAMS_PER_QUARTER} g each`, pref: 'quarters' },
+    { key: 'eighths', name: 'eighth', each: `${GRAMS_PER_EIGHTH} g each`, pref: 'eighths' },
+    { key: 'prerolls', name: 'preroll', each: null, pref: null },
+];
 
 const els = {};
 let mode = 'breakdown';
@@ -53,6 +65,8 @@ let prerollGrams = DEFAULT_PREROLL_GRAMS;
 let preferredBag = DEFAULT_BAG_PREF;
 let liveTimer = 0;
 let lastHandoff = null;
+let tapeDragging = false;
+let tapeMax = 1;
 
 function $(id) {
     return document.getElementById(id);
@@ -72,13 +86,14 @@ function parseNumber(value) {
 function applyTheme(isDark) {
     document.documentElement.classList.toggle('dark', isDark);
     els.darkModeToggle.setAttribute('aria-pressed', String(isDark));
+    els.darkModeToggle.textContent = isDark ? 'Day' : 'Night';
     localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
     const theme = document.querySelector('meta[name="theme-color"]');
-    if (theme) theme.setAttribute('content', isDark ? '#1b1f1c' : '#b7ae97');
+    if (theme) theme.setAttribute('content', isDark ? '#1b1913' : '#efe9db');
 }
 
 function initTheme() {
-    const isDark = localStorage.getItem('darkMode') !== 'disabled';
+    const isDark = localStorage.getItem('darkMode') === 'enabled';
     applyTheme(isDark);
     els.darkModeToggle.addEventListener('click', () => {
         const next = !document.documentElement.classList.contains('dark');
@@ -116,29 +131,23 @@ function setMode(next, { updateHash = true } = {}) {
         });
     });
 
-    els.brandTag.textContent = MODE_TAGS[resolved];
     document.title = MODE_TITLES[resolved] || MODE_TITLES.breakdown;
     els.result.classList.add('hidden');
     lastHandoff = null;
-    if (els.lcdContent) render({ save: false });
+    if (els.resultContent) render({ save: false });
 }
 
-function showReceipt(html, { settle = true } = {}) {
-    els.lcdContent.innerHTML = html;
-    els.result.classList.remove('hidden', 'lcd--error');
-    if (settle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        els.result.classList.remove('settle');
-        void els.result.offsetWidth;
-        els.result.classList.add('settle');
-    }
+function showReceipt(html) {
+    els.resultContent.innerHTML = html;
+    els.result.classList.remove('hidden', 'result--error');
 }
 
 function showInvalid(message) {
-    els.lcdContent.innerHTML = `
-        <div class="lcd__reading lcd__reading--error">Check the numbers</div>
-        <p class="lcd__hint">${message}</p>`;
+    els.resultContent.innerHTML = `
+        <p class="result__headline">Check the numbers</p>
+        <p class="result__sub">${message}</p>`;
     els.result.classList.remove('hidden');
-    els.result.classList.add('lcd--error');
+    els.result.classList.add('result--error');
     pushGTMEvent('calculation_error', { error_type: 'invalid_input', calculator_type: mode });
 }
 
@@ -146,60 +155,43 @@ function plural(count, singular, pluralForm) {
     return `${count} ${count === 1 ? singular : (pluralForm || `${singular}s`)}`;
 }
 
-function skuIcon(viewBox, d, evenodd) {
-    const rule = evenodd ? ' fill-rule="evenodd"' : '';
-    return `<svg viewBox="${viewBox}" fill="currentColor"${rule} aria-hidden="true"><path d="${d}"/></svg>`;
+function comboParts(combo) {
+    const parts = [];
+    if (combo.ounces) parts.push(plural(combo.ounces, 'ounce'));
+    if (combo.halves) parts.push(plural(combo.halves, 'half', 'halves'));
+    if (combo.quarters) parts.push(plural(combo.quarters, 'quarter'));
+    if (combo.eighths) parts.push(plural(combo.eighths, 'eighth'));
+    if (combo.prerolls) parts.push(plural(combo.prerolls, 'preroll'));
+    return parts;
 }
 
-// Font Awesome Free 6.5.1 solid glyphs (CC BY 4.0): scale-balanced, cannabis, jar, joint.
-const SCALE_BALANCED = skuIcon('0 0 640 512', 'M384 32H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H398.4c-5.2 25.8-22.9 47.1-46.4 57.3V448H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H320 128c-17.7 0-32-14.3-32-32s14.3-32 32-32H288V153.3c-23.5-10.3-41.2-31.6-46.4-57.3H128c-17.7 0-32-14.3-32-32s14.3-32 32-32H256c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288H584.4L512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C627.2 382 574.9 416 512 416zM126.8 195.8L54.4 320H199.3L126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C242 382 189.7 416 126.8 416S11.7 382 .9 337.1z');
-const FLOWER_JAR = skuIcon('0 0 320 512', 'M32 32C32 14.3 46.3 0 64 0H256c17.7 0 32 14.3 32 32s-14.3 32-32 32H64C46.3 64 32 49.7 32 32zM0 160c0-35.3 28.7-64 64-64H256c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V160zm96 64c-17.7 0-32 14.3-32 32v96c0 17.7 14.3 32 32 32H224c17.7 0 32-14.3 32-32V256c0-17.7-14.3-32-32-32H96z', true);
-const CANNABIS = skuIcon('0 0 512 512', 'M256 0c5.3 0 10.3 2.7 13.3 7.1c15.8 23.5 36.7 63.7 49.2 109c7.2 26.4 11.8 55.2 10.4 84c11.5-8.8 23.7-16.7 35.8-23.6c41-23.3 84.4-36.9 112.2-42.5c5.2-1 10.7 .6 14.4 4.4s5.4 9.2 4.4 14.5c-5.6 27.7-19.3 70.9-42.7 111.7c-9.1 15.9-19.9 31.7-32.4 46.3c27.8 6.6 52.4 17.3 67.2 25.5c5.1 2.8 8.2 8.2 8.2 14s-3.2 11.2-8.2 14c-15.2 8.4-40.9 19.5-69.8 26.1c-20.2 4.6-42.9 7.2-65.2 4.6l8.3 33.1c1.5 6.1-.6 12.4-5.5 16.4s-11.6 4.6-17.2 1.9L280 417.2V488c0 13.3-10.7 24-24 24s-24-10.7-24-24V417.2l-58.5 29.1c-5.6 2.8-12.3 2.1-17.2-1.9s-7-10.3-5.5-16.4l8.3-33.1c-22.2 2.6-45 0-65.2-4.6c-28.9-6.6-54.6-17.6-69.8-26.1c-5.1-2.8-8.2-8.2-8.2-14s3.2-11.2 8.2-14c14.8-8.2 39.4-18.8 67.2-25.5C78.9 296.3 68.1 280.5 59 264.6c-23.4-40.8-37.1-84-42.7-111.7c-1.1-5.2 .6-10.7 4.4-14.5s9.2-5.4 14.4-4.4c27.9 5.5 71.2 19.2 112.2 42.5c12.1 6.9 24.3 14.7 35.8 23.6c-1.4-28.7 3.1-57.6 10.4-84c12.5-45.3 33.4-85.5 49.2-109c3-4.4 8-7.1 13.3-7.1z');
-const JOINT = skuIcon('0 0 640 512', 'M448 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V43c0 55.2 21.9 108.1 60.9 147.1l21 21c9 9 14.1 21.2 14.1 33.9v11c0 17.7 14.3 32 32 32s32-14.3 32-32V245c0-29.7-11.8-58.2-32.8-79.2l-21-21C463.2 117.8 448 81.2 448 43V32zM576 256c0 17.7 14.3 32 32 32s32-14.3 32-32V245c0-55.2-21.9-108.1-60.9-147.1l-21-21c-9-9-14.1-21.2-14.1-33.9V32c0-17.7-14.3-32-32-32s-32 14.3-32 32V43c0 29.7 11.8 58.2 32.8 79.2l21 21c27 27 42.2 63.6 42.2 101.8v11zM229.8 360c-4.7-2.3-10-2.7-15.2-2c-37.8 5.6-75.2 14.3-106.9 22.8C81.3 388 58.3 395.1 42 400.4c-8.2 2.7-14.7 4.9-19.2 6.5c-2.3 .8-4 1.4-5.2 1.8l-1.3 .5C6.8 412.5 0 421.4 0 432s6.8 19.5 16.3 22.7l1.3 .5c1.2 .4 3 1.1 5.2 1.8c4.5 1.6 11 3.8 19.2 6.5c16.3 5.4 39.2 12.5 65.7 19.6C160.3 497.3 228.8 512 288 512h67.3c4.1 0 6.3-5.1 3.6-8.3L256.5 380.8c-7.4-8.9-16.5-15.9-26.7-20.8zM445 512h19 51.3c4.1 0 6.3-5.1 3.6-8.3L416.5 380.8C401.3 362.5 378.8 352 355 352H336 288c-1.1 0-2.3 0-3.4 0c-4.1 0-6.2 5.1-3.5 8.3L383.5 483.2C398.7 501.5 421.2 512 445 512zm-3.9-151.7L543.5 483.2c14.6 17.5 35.9 27.9 58.6 28.7c21.1-1.1 37.9-18.6 37.9-39.9V392c0-22.1-17.9-40-40-40H444.7c-4.1 0-6.3 5.1-3.6 8.3z');
-
-const SKU_ICONS = {
-    ounces: SCALE_BALANCED,
-    halves: SCALE_BALANCED,
-    quarters: FLOWER_JAR,
-    eighths: CANNABIS,
-    prerolls: JOINT,
-};
-
-function comboLines(combo) {
-    const lines = [];
-    if (combo.ounces) lines.push({ sku: 'ounces', unit: 'oz', text: plural(combo.ounces, 'ounce') });
-    if (combo.halves) lines.push({ sku: 'halves', unit: 'half', text: plural(combo.halves, 'half', 'halves') });
-    if (combo.quarters) lines.push({ sku: 'quarters', unit: 'qtr', text: plural(combo.quarters, 'quarter') });
-    if (combo.eighths) lines.push({ sku: 'eighths', unit: '8th', text: plural(combo.eighths, 'eighth') });
-    if (combo.prerolls) lines.push({ sku: 'prerolls', unit: 'pre', text: plural(combo.prerolls, 'preroll') });
-    return lines;
+function comboSentence(combo) {
+    return comboParts(combo).join(' + ') || 'nothing yet';
 }
 
-function ticketRows(lines) {
-    return `<ul class="ticket__rows">${lines.map((line) => `
-        <li class="ticket__row">
-            <span class="ticket__item">
-                ${line.sku ? `<span class="ticket__icon">${SKU_ICONS[line.sku]}</span>` : ''}
-                <span>${line.text}</span>
-            </span>
-            ${line.unit ? `<span class="ticket__unit">${line.unit}</span>` : ''}
-        </li>`).join('')}</ul>`;
+function ledgerRows(rows) {
+    return rows.map((row) => `
+        <div class="ledger__row">
+            <span class="ledger__name">${row.name}</span>
+            ${row.each ? `<span class="ledger__each">${row.each}</span>` : '<span></span>'}
+            <span class="ledger__count">${row.count}</span>
+        </div>`).join('');
 }
 
-function leftoverNote(leftover) {
-    if (!(leftover > 0)) return '';
-    return `<p class="ticket__leftover">${formatAmount(leftover)} g leftover</p>`;
+function leftoverTail(leftover) {
+    if (!(leftover > 0)) return 'even';
+    return `${formatAmount(leftover)} g left`;
 }
 
 function thcNote(breakdown) {
     if (!Number.isFinite(breakdown.perMg)) {
-        return '<p class="ticket__note">Add label THC % for theoretical $/mg — not a dose.</p>';
+        return '<p class="card__note">Add label THC % for theoretical $/mg — not a dose.</p>';
     }
-    return ticketRows([
-        { text: `${formatAmount(breakdown.totalMg, 1)} mg on the label` },
-        { text: `$${formatMoney(breakdown.perMg)} / mg (label math)` },
-        { text: `$${formatMoney(breakdown.perTenMg)} / 10 mg` },
-    ]);
+    return `<div class="ledger">${ledgerRows([
+        { name: `${formatAmount(breakdown.totalMg, 1)} mg`, each: 'on the label', count: '' },
+        { name: `$${formatMoney(breakdown.perMg)}`, each: '/ mg', count: '' },
+        { name: `$${formatMoney(breakdown.perTenMg)}`, each: '/ 10 mg', count: '' },
+    ])}</div>`;
 }
 
 function readCompareSide(prefix) {
@@ -213,6 +205,204 @@ function readCompareSide(prefix) {
 
 function sideFilled(side) {
     return side.price !== null && side.amount !== null;
+}
+
+function currentBreakdownOz() {
+    const amount = parseNumber(els.breakdownAmount.value);
+    if (amount === null || !Number.isFinite(amount) || amount < 0) return 0;
+    return toGrams(amount, breakdownUnit) / GRAMS_PER_OZ;
+}
+
+function writeBreakdownFromOz(oz) {
+    const grams = Math.max(0, oz) * GRAMS_PER_OZ;
+    const amount = fromGrams(grams, breakdownUnit);
+    els.breakdownAmount.value = formatAmount(amount, breakdownUnit === 'g' ? 2 : 3);
+}
+
+function tapeMaxFor(oz) {
+    return Math.max(1, Math.ceil(Math.max(oz, 0) - 1e-9) || 1);
+}
+
+function renderTape(oz) {
+    tapeMax = tapeMaxFor(oz);
+    const clamped = Math.min(Math.max(oz, 0), tapeMax);
+    els.tape.dataset.max = String(tapeMax);
+    els.tape.setAttribute('aria-valuemax', String(tapeMax));
+    els.tape.setAttribute('aria-valuenow', String(Number(clamped.toFixed(3))));
+    els.tape.setAttribute('aria-valuetext', `${formatAmount(clamped, 3)} oz`);
+
+    const ticks = [];
+    const steps = tapeMax * 16;
+    for (let i = 0; i <= steps; i += 1) {
+        const tOz = i / 16;
+        const major = i % 8 === 0;
+        const mid = i % 4 === 0;
+        ticks.push(`<span class="tape__tick" style="left:${(tOz / tapeMax) * 100}%;height:${major ? 46 : mid ? 30 : 16}px;border-left-width:${major ? 2 : 1}px;opacity:${major ? 1 : 0.4}"></span>`);
+    }
+
+    const labels = [];
+    function addLabel(markOz, name) {
+        if (markOz > tapeMax + 1e-9) return;
+        const pct = (markOz / tapeMax) * 100;
+        const shift = markOz === 0 ? 'translateX(0)' : markOz === tapeMax ? 'translateX(-100%)' : 'translateX(-50%)';
+        labels.push(`
+            <div class="tape__label" style="left:${pct}%;transform:${shift}">
+                <div class="tape__label-name">${name}</div>
+                <div class="tape__label-oz">${formatAmount(markOz, 3)} oz</div>
+            </div>`);
+    }
+    if (tapeMax === 1) {
+        addLabel(0.25, 'qtr');
+        addLabel(0.5, 'half');
+        addLabel(1, 'oz');
+    } else {
+        if (tapeMax <= 2) addLabel(0.5, 'half');
+        for (let n = 1; n <= tapeMax; n += 1) {
+            addLabel(n, n === 1 ? 'oz' : `${n}`);
+        }
+    }
+
+    const markerPct = (clamped / tapeMax) * 100;
+    const flagShift = markerPct > 82 ? 'translateX(-100%)' : markerPct < 12 ? 'translateX(0)' : 'translateX(-50%)';
+    els.tape.innerHTML = `
+        ${ticks.join('')}
+        ${labels.join('')}
+        <span class="tape__marker" style="left:${markerPct}%"></span>
+        <span class="tape__flag" style="left:${markerPct}%;transform:${flagShift}">${formatAmount(clamped, 3)} oz</span>`;
+}
+
+function ozFromPointer(event) {
+    const rect = els.tape.getBoundingClientRect();
+    if (rect.width <= 0) return 0;
+    const x = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+    return (x / rect.width) * tapeMax;
+}
+
+function applyTapeOz(oz) {
+    writeBreakdownFromOz(oz);
+    render({ save: false });
+}
+
+function bindTape() {
+    const onMove = (event) => {
+        if (!tapeDragging) return;
+        applyTapeOz(ozFromPointer(event));
+    };
+    const onUp = () => {
+        tapeDragging = false;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+    };
+
+    els.tape.addEventListener('pointerdown', (event) => {
+        if (mode !== 'breakdown') return;
+        event.preventDefault();
+        tapeDragging = true;
+        els.tape.setPointerCapture(event.pointerId);
+        applyTapeOz(ozFromPointer(event));
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+    });
+
+    els.tape.addEventListener('keydown', (event) => {
+        if (mode !== 'breakdown') return;
+        const step = event.shiftKey ? 0.125 : 0.01;
+        let oz = currentBreakdownOz();
+        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') oz += step;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') oz -= step;
+        else if (event.key === 'Home') oz = 0;
+        else if (event.key === 'End') oz = tapeMaxFor(oz);
+        else return;
+        event.preventDefault();
+        applyTapeOz(Math.max(0, oz));
+    });
+}
+
+function renderPresets(currentOz) {
+    els.presets.innerHTML = PRESETS.map((preset) => {
+        const on = Math.abs(currentOz - preset.oz) < 1e-6 ? ' is-on' : '';
+        return `<button type="button" class="preset${on}" data-oz="${preset.oz}">${preset.name}</button>`;
+    }).join('');
+}
+
+function paintBreakdown(amount) {
+    const empty = amount === null;
+    const invalid = !empty && (!Number.isFinite(amount) || amount < 0);
+    const grams = empty || invalid ? 0 : toGrams(amount, breakdownUnit);
+    const oz = grams / GRAMS_PER_OZ;
+
+    renderTape(oz);
+    renderPresets(empty || invalid ? -1 : oz);
+
+    if (empty) {
+        els.verdict.textContent = 'Type or tap a weight';
+        els.gramsLine.textContent = '';
+        els.combos.hidden = true;
+        els.combos.innerHTML = '';
+        els.yields.innerHTML = '';
+        els.breakdownNote.textContent = '';
+        return false;
+    }
+    if (invalid) {
+        els.verdict.textContent = 'Check the numbers';
+        els.gramsLine.textContent = '';
+        els.combos.hidden = true;
+        els.combos.innerHTML = '';
+        els.yields.innerHTML = '';
+        els.breakdownNote.textContent = 'Enter a valid amount';
+        return { error: 'Enter a valid amount' };
+    }
+
+    const max = maxUnits(grams, prerollGrams);
+    const mixed = preferredCombinations(grams, {
+        preferred: preferredBag,
+        prerollGrams,
+        maxResults: 4,
+    });
+    const bagLabel = BAG_PREF_LABELS[preferredBag] || preferredBag;
+    const primary = mixed[0];
+
+    els.gramsLine.textContent = `${formatAmount(grams)} g · 28 g ounce`;
+    els.verdict.textContent = primary ? comboSentence(primary) : 'leftover only';
+
+    const alts = mixed.slice(1);
+    els.combos.hidden = alts.length === 0;
+    els.combos.innerHTML = alts.length
+        ? `<p class="kicker">Other ways</p>${alts.map((combo) => `
+            <div class="combo">
+                <div class="combo__row">
+                    <span class="combo__text">${comboSentence(combo)}</span>
+                    <span class="combo__tail">${leftoverTail(combo.leftover)}</span>
+                </div>
+            </div>`).join('')}`
+        : '';
+
+    els.yields.innerHTML = YIELD_ROWS.map((row) => {
+        const count = max[row.key] || 0;
+        const each = row.key === 'prerolls' ? `${prerollGrams} g each` : row.each;
+        const pref = row.pref === preferredBag ? ' is-pref' : '';
+        return `<div class="ledger__row${pref}">
+            <span class="ledger__name">${row.name}</span>
+            <span class="ledger__each">${each}</span>
+            <span class="ledger__count">${count}</span>
+        </div>`;
+    }).join('');
+
+    const leftover = primary ? primary.leftover : 0;
+    els.breakdownNote.textContent = leftover > 0
+        ? `${formatAmount(leftover)} g leftover`
+        : '';
+
+    lastHandoff = {
+        convert: { amount, fromUnit: breakdownUnit, toUnit: 'g' },
+    };
+
+    return {
+        mode: 'breakdown',
+        inputs: { amount, unit: breakdownUnit, prerollGrams, preferredBag },
+        summary: `${formatAmount(amount)} ${breakdownUnit} → ${formatAmount(grams)} g`,
+        result: grams,
+    };
 }
 
 function renderCompare() {
@@ -245,13 +435,13 @@ function renderCompare() {
     );
 
     function dealCard(label, side, breakdown, isWin) {
-        const win = isWin ? ' ticket--win' : '';
+        const win = isWin ? ' card--win' : '';
         const sticker = isWin ? '<span class="win-mark">Better buy</span>' : '';
-        return `<article class="ticket${win}">
+        return `<article class="card${win}">
             ${sticker}
-            <div class="ticket__title"><span>${label}</span><span>${formatAmount(side.amount)} ${UNITS[side.unit].short}</span></div>
-            <div class="ticket__price">$${formatMoney(breakdown.perGram)}/g</div>
-            <p class="ticket__note">$${formatMoney(breakdown.perOz)} / oz · $${formatMoney(breakdown.price)} total</p>
+            <div class="card__title"><span>${label}</span><span>${formatAmount(side.amount)} ${UNITS[side.unit].short}</span></div>
+            <div class="card__price">$${formatMoney(breakdown.perGram)}/g</div>
+            <p class="card__note">$${formatMoney(breakdown.perOz)} / oz · $${formatMoney(breakdown.price)} total</p>
             ${thcNote(breakdown)}
         </article>`;
     }
@@ -260,7 +450,7 @@ function renderCompare() {
         ? (winner === 'tie'
             ? 'Same $/g'
             : `${winner === 'a' ? 'A' : 'B'} is the better buy`)
-        : `$${formatMoney(a.perGram)} / G`;
+        : `$${formatMoney(a.perGram)} / g`;
     const sub = b
         ? (winner === 'tie'
             ? 'Price per gram matches'
@@ -278,9 +468,9 @@ function renderCompare() {
     };
 
     showReceipt(`
-        <div class="lcd__reading">${headline}</div>
-        <div class="lcd__sub">${sub}</div>
-        <div class="lcd__grid${b ? ' lcd__grid--deals' : ''}">${cards}</div>
+        <p class="result__headline">${headline}</p>
+        <p class="result__sub">${sub}</p>
+        <div class="result__grid${b ? ' result__grid--deals' : ''}">${cards}</div>
         <button type="button" class="handoff" data-handoff="lasts">How long will this last?</button>`);
 
     return {
@@ -313,24 +503,22 @@ function renderConvert() {
     const { grams, units } = convertAll(amount, fromUnit);
     const toValue = units[toUnit];
 
-    const rows = UNIT_ORDER.map((key) => `
-        <li class="ticket__row">
-            <span class="ticket__unit">${UNITS[key].short}</span>
-            <span>${formatAmount(units[key])}</span>
-        </li>`).join('');
+    const rows = UNIT_ORDER.map((key) => ({
+        name: UNITS[key].label,
+        each: UNITS[key].short,
+        count: formatAmount(units[key]),
+    }));
 
     lastHandoff = {
         breakdown: { amount, unit: fromUnit },
     };
 
     showReceipt(`
-        <div class="lcd__reading">${formatAmount(amount)} ${UNITS[fromUnit].short} = ${formatAmount(toValue)} ${UNITS[toUnit].short}</div>
-        <div class="lcd__sub">${formatAmount(grams)} g base · 28 g ounce</div>
-        <div class="lcd__grid">
-            <div class="ticket">
-                <div class="ticket__title"><span>All units</span></div>
-                <ul class="ticket__rows">${rows}</ul>
-            </div>
+        <p class="result__headline">${formatAmount(amount)} ${UNITS[fromUnit].short} = ${formatAmount(toValue)} ${UNITS[toUnit].short}</p>
+        <p class="result__sub">${formatAmount(grams)} g base · 28 g ounce</p>
+        <div class="card">
+            <div class="card__title"><span>All units</span></div>
+            <div class="ledger">${ledgerRows(rows)}</div>
         </div>
         <button type="button" class="handoff" data-handoff="breakdown">Split this amount</button>`);
 
@@ -343,68 +531,7 @@ function renderConvert() {
 }
 
 function renderBreakdown() {
-    const amount = parseNumber(els.breakdownAmount.value);
-    if (amount === null) {
-        els.result.classList.add('hidden');
-        return false;
-    }
-    if (!Number.isFinite(amount) || amount < 0) {
-        return { error: 'Enter a valid amount' };
-    }
-
-    const grams = toGrams(amount, breakdownUnit);
-    const max = maxUnits(grams, prerollGrams);
-    const mixed = preferredCombinations(grams, {
-        preferred: preferredBag,
-        prerollGrams,
-        maxResults: 6,
-    });
-    const unitShort = UNITS[breakdownUnit].short;
-    const bagLabel = BAG_PREF_LABELS[preferredBag] || preferredBag;
-    const primary = mixed[0];
-    const leftoverLine = primary && primary.leftover > 0
-        ? `<div class="lcd__sub">${formatAmount(primary.leftover)} g leftover after filling ${bagLabel}</div>`
-        : '';
-
-    const maxLines = comboLines(max);
-    const individual = maxLines.length
-        ? `<div class="ticket">
-            <div class="ticket__title"><span>One size only</span></div>
-            <p class="ticket__note">Each line is an alternative — pick one, not all.</p>
-            ${ticketRows(maxLines)}
-           </div>`
-        : '';
-
-    const mixedHtml = mixed.length
-        ? `<div class="ticket">
-            <div class="ticket__title"><span>Using ${bagLabel}</span></div>
-            <p class="ticket__note">Fill this size first. Leftover splits into smaller bags and prerolls. Each mix is an alternative.</p>
-            <div class="ticket__rows">
-                ${mixed.map((combo) => `
-                    <div class="ticket-combo">
-                        ${ticketRows(comboLines(combo))}
-                        ${leftoverNote(combo.leftover)}
-                    </div>`).join('<hr class="ticket-divider">')}
-            </div>
-           </div>`
-        : '';
-
-    lastHandoff = {
-        convert: { amount, fromUnit: breakdownUnit, toUnit: 'g' },
-    };
-
-    showReceipt(`
-        <div class="lcd__reading">${formatAmount(amount)} ${unitShort} = ${formatAmount(grams)} G</div>
-        ${leftoverLine}
-        <div class="lcd__grid">${individual}${mixedHtml}</div>
-        <button type="button" class="handoff" data-handoff="convert">See every unit</button>`);
-
-    return {
-        mode: 'breakdown',
-        inputs: { amount, unit: breakdownUnit, prerollGrams, preferredBag },
-        summary: `${formatAmount(amount)} ${breakdownUnit} → ${formatAmount(grams)} g`,
-        result: grams,
-    };
+    return paintBreakdown(parseNumber(els.breakdownAmount.value));
 }
 
 function renderLasts() {
@@ -429,17 +556,15 @@ function renderLasts() {
     };
 
     showReceipt(`
-        <div class="lcd__reading">${formatAmount(stats.daysLeft, 1)} DAYS</div>
-        <div class="lcd__sub">${formatAmount(grams)} g at ${formatAmount(daily)} g / day</div>
-        <div class="lcd__grid">
-            <div class="ticket">
-                <div class="ticket__title"><span>What it cost</span></div>
-                ${ticketRows([
-                    { text: `$${formatMoney(stats.totalCost)} paid` },
-                    { text: `$${formatMoney(stats.pricePerGram)} / g` },
-                    { text: `$${formatMoney(stats.costPerOz)} / oz` },
-                ])}
-            </div>
+        <p class="result__headline">${formatAmount(stats.daysLeft, 1)} days</p>
+        <p class="result__sub">${formatAmount(grams)} g at ${formatAmount(daily)} g / day</p>
+        <div class="card">
+            <div class="card__title"><span>What it cost</span></div>
+            <div class="ledger">${ledgerRows([
+                { name: `$${formatMoney(stats.totalCost)}`, each: 'paid', count: '' },
+                { name: `$${formatMoney(stats.pricePerGram)}`, each: '/ g', count: '' },
+                { name: `$${formatMoney(stats.costPerOz)}`, each: '/ oz', count: '' },
+            ])}</div>
         </div>
         <button type="button" class="handoff" data-handoff="compare">Compare this price</button>`);
 
@@ -468,7 +593,7 @@ function render({ save = false } = {}) {
     if (!payload) return;
     if (payload.error) {
         if (save) showInvalid(payload.error);
-        else els.result.classList.add('hidden');
+        else if (mode !== 'breakdown') els.result.classList.add('hidden');
         return;
     }
     if (save) {
@@ -535,7 +660,7 @@ function restoreEntry(entry) {
         setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
         setSegment(els.prerollSeg, 'data-preroll', prerollGrams);
         setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
-        els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
+        els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].label;
         localStorage.setItem(BREAKDOWN_UNIT_KEY, breakdownUnit);
         localStorage.setItem(PREROLL_KEY, String(prerollGrams));
         localStorage.setItem(BAG_PREF_KEY, preferredBag);
@@ -614,7 +739,7 @@ function applyHandoff(target) {
         if (UNITS[payload.unit]) {
             breakdownUnit = payload.unit;
             setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
-            els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
+            els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].label;
         }
     } else if (target === 'convert') {
         els.convertAmount.value = payload.amount ?? '';
@@ -628,10 +753,16 @@ function bindSegments() {
     els.breakdownUnitSeg.addEventListener('click', (event) => {
         const btn = event.target.closest('[data-unit]');
         if (!btn) return;
-        breakdownUnit = btn.dataset.unit;
+        const nextUnit = btn.dataset.unit;
+        const amount = parseNumber(els.breakdownAmount.value);
+        if (amount !== null && Number.isFinite(amount) && amount >= 0) {
+            const grams = toGrams(amount, breakdownUnit);
+            els.breakdownAmount.value = formatAmount(fromGrams(grams, nextUnit), nextUnit === 'g' ? 2 : 3);
+        }
+        breakdownUnit = nextUnit;
         localStorage.setItem(BREAKDOWN_UNIT_KEY, breakdownUnit);
         setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
-        els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
+        els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].label;
         debounceLive();
     });
 
@@ -651,6 +782,12 @@ function bindSegments() {
         localStorage.setItem(BAG_PREF_KEY, preferredBag);
         setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
         debounceLive();
+    });
+
+    els.presets.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-oz]');
+        if (!btn) return;
+        applyTapeOz(Number(btn.dataset.oz));
     });
 
     els.convertFlip.addEventListener('click', flipConvert);
@@ -717,12 +854,18 @@ function applyHash() {
 function cacheEls() {
     els.darkModeToggle = $('darkModeToggle');
     els.modeTabs = $('modeTabs');
-    els.brandTag = $('brandTag');
     els.breakdownAmount = $('breakdownAmount');
     els.breakdownUnitLabel = $('breakdownUnitLabel');
     els.breakdownUnitSeg = $('breakdownUnitSeg');
     els.bagPrefSeg = $('bagPrefSeg');
     els.prerollSeg = $('prerollSeg');
+    els.verdict = $('verdict');
+    els.gramsLine = $('gramsLine');
+    els.tape = $('tape');
+    els.combos = $('combos');
+    els.yields = $('yields');
+    els.breakdownNote = $('breakdownNote');
+    els.presets = $('presets');
     els.convertAmount = $('convertAmount');
     els.convertFrom = $('convertFrom');
     els.convertTo = $('convertTo');
@@ -741,7 +884,7 @@ function cacheEls() {
     els.lastsDaily = $('lastsDaily');
     els.calcForm = $('calcForm');
     els.result = $('result');
-    els.lcdContent = els.result.querySelector('.lcd__content');
+    els.resultContent = els.result.querySelector('.result__content');
     els.historyList = $('historyList');
     els.clearHistory = $('clearHistory');
 }
@@ -808,11 +951,12 @@ document.addEventListener('DOMContentLoaded', () => {
     setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
     setSegment(els.prerollSeg, 'data-preroll', prerollGrams);
     setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
-    els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
+    els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].label;
 
     initTheme();
     bindModeTabs();
     bindSegments();
+    bindTape();
     bindLiveInputs();
     loadHistory();
     const hash = location.hash.replace('#', '').toLowerCase();
