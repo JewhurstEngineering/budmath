@@ -83,22 +83,37 @@ function parseNumber(value) {
     return Number.isFinite(n) ? n : NaN;
 }
 
-function applyTheme(isDark) {
-    document.documentElement.classList.toggle('dark', isDark);
-    els.darkModeToggle.setAttribute('aria-pressed', String(isDark));
-    els.darkModeToggle.textContent = isDark ? 'Day' : 'Night';
-    localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
-    const theme = document.querySelector('meta[name="theme-color"]');
-    if (theme) theme.setAttribute('content', isDark ? '#1b1913' : '#efe9db');
+const THEMES = ['day', 'night', 'acid'];
+const THEME_META = { day: '#efe9db', night: '#1b1913', acid: '#07030f' };
+const THEME_NEXT_LABEL = { day: 'Night', night: 'Acid', acid: 'Day' };
+const THEME_GTM = { day: 'light', night: 'dark', acid: 'acid' };
+
+function readStoredTheme() {
+    const stored = localStorage.getItem('theme');
+    if (THEMES.includes(stored)) return stored;
+    return localStorage.getItem('darkMode') === 'enabled' ? 'night' : 'day';
+}
+
+function applyTheme(name) {
+    const theme = THEMES.includes(name) ? name : 'day';
+    const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    document.documentElement.classList.toggle('dark', theme === 'night');
+    document.documentElement.classList.toggle('acid', theme === 'acid');
+    els.themeToggle.textContent = THEME_NEXT_LABEL[theme];
+    els.themeToggle.dataset.next = next;
+    els.themeToggle.setAttribute('aria-pressed', String(theme !== 'day'));
+    els.themeToggle.setAttribute('aria-label', `Theme ${theme}. Switch to ${next}`);
+    localStorage.setItem('theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_META[theme]);
 }
 
 function initTheme() {
-    const isDark = localStorage.getItem('darkMode') === 'enabled';
-    applyTheme(isDark);
-    els.darkModeToggle.addEventListener('click', () => {
-        const next = !document.documentElement.classList.contains('dark');
+    applyTheme(readStoredTheme());
+    els.themeToggle.addEventListener('click', () => {
+        const next = els.themeToggle.dataset.next || 'night';
         applyTheme(next);
-        pushGTMEvent('theme_change', { theme_mode: next ? 'dark' : 'light' });
+        pushGTMEvent('theme_change', { theme_mode: THEME_GTM[next] || next });
     });
 }
 
@@ -852,7 +867,7 @@ function applyHash() {
 }
 
 function cacheEls() {
-    els.darkModeToggle = $('darkModeToggle');
+    els.themeToggle = $('themeToggle');
     els.modeTabs = $('modeTabs');
     els.breakdownAmount = $('breakdownAmount');
     els.breakdownUnitLabel = $('breakdownUnitLabel');

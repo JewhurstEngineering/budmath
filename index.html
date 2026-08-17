@@ -13,9 +13,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
-        if (localStorage.getItem('darkMode') === 'enabled') {
-            document.documentElement.classList.add('dark');
-        }
+        (function () {
+            var theme = localStorage.getItem('theme');
+            if (theme !== 'day' && theme !== 'night' && theme !== 'acid') {
+                theme = localStorage.getItem('darkMode') === 'enabled' ? 'night' : 'day';
+            }
+            if (theme === 'night') document.documentElement.classList.add('dark');
+            if (theme === 'acid') document.documentElement.classList.add('acid');
+        })();
     </script>
 
     <!-- Primary Meta Tags -->
@@ -157,7 +162,7 @@
                     <img src="budmath-logo-01.png" alt="" class="mast__logo" width="40" height="29">
                     <h1 class="mast__name">BudMath</h1>
                 </div>
-                <button id="darkModeToggle" class="ink-btn" type="button" aria-label="Toggle night paper" aria-pressed="false">Night</button>
+                <button id="themeToggle" class="ink-btn" type="button" aria-label="Theme day. Switch to night" data-next="night">Night</button>
             </header>
 
             <nav class="modes" id="modeTabs" role="tablist" aria-label="Calculator mode">
