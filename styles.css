@@ -43,6 +43,22 @@ button, input, select {
     --rule: #4a4538;
     --mustard: oklch(72% 0.16 95);
     --tape: #2a261c;
+    color-scheme: dark;
+}
+
+:root.acid {
+    --paper: #07030f;
+    --paper-hi: #14081f;
+    --ink: #f3ffe8;
+    --muted: #d7b3ff;
+    --rule: #5cffd2;
+    --mustard: #ccff00;
+    --tape: #12081c;
+    --acid-a: #ccff00;
+    --acid-b: #ff2bd6;
+    --acid-c: #00f0ff;
+    --acid-d: #9d4dff;
+    color-scheme: dark;
 }
 
 body.page {
@@ -76,6 +92,8 @@ body.page {
 }
 
 .stage {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 40rem;
     padding: 1.25rem 1.1rem 3.5rem;
@@ -147,6 +165,21 @@ body.page {
 .ink-btn[aria-pressed="true"] {
     background: var(--ink);
     color: var(--paper);
+}
+
+.ink-btn[data-next="acid"] {
+    border-color: #ccff00;
+    color: #ccff00;
+    background: transparent;
+    text-shadow: 1px 0 #ff2bd6, -1px 0 #00f0ff;
+}
+
+.ink-btn[data-next="acid"]:hover,
+.ink-btn[data-next="acid"]:focus-visible {
+    background: #ccff00;
+    color: #07030f;
+    text-shadow: none;
+    outline: none;
 }
 
 .ink-btn--icon {
@@ -967,8 +1000,177 @@ body.page {
     }
 }
 
+:root.acid body.page {
+    background-color: var(--paper);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 18% -8%, rgba(255, 43, 214, 0.28), transparent 55%),
+        radial-gradient(ellipse 70% 42% at 92% 8%, rgba(0, 240, 255, 0.22), transparent 52%),
+        radial-gradient(ellipse 60% 48% at 48% 108%, rgba(204, 255, 0, 0.14), transparent 58%),
+        radial-gradient(circle at 1px 1px, rgba(232, 255, 140, 0.28) 1px, transparent 0);
+    background-size: auto, auto, auto, 15px 15px;
+    caret-color: var(--acid-a);
+}
+
+:root.acid body.page::before,
+:root.acid body.page::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+}
+
+:root.acid body.page::before {
+    inset: -35%;
+    background:
+        radial-gradient(ellipse 42% 34% at 28% 22%, rgba(255, 43, 214, 0.38), transparent 62%),
+        radial-gradient(ellipse 46% 30% at 76% 34%, rgba(0, 240, 255, 0.3), transparent 64%),
+        radial-gradient(ellipse 50% 40% at 52% 78%, rgba(204, 255, 0, 0.2), transparent 66%);
+    filter: blur(10px);
+    animation: oil-drift 16s ease-in-out infinite alternate;
+}
+
+:root.acid body.page::after {
+    top: -12px;
+    left: 0;
+    width: 3px;
+    height: 14px;
+    border-radius: 1px;
+    background: rgba(180, 255, 255, 0.7);
+    box-shadow:
+        8vw 4vh 0 0 rgba(204, 255, 0, 0.55),
+        16vw 22vh 0 0 rgba(255, 43, 214, 0.45),
+        24vw 8vh 0 0 rgba(0, 240, 255, 0.5),
+        33vw 31vh 0 0 rgba(157, 77, 255, 0.4),
+        41vw 14vh 0 0 rgba(204, 255, 0, 0.45),
+        52vw 27vh 0 0 rgba(255, 43, 214, 0.42),
+        61vw 6vh 0 0 rgba(0, 240, 255, 0.48),
+        73vw 19vh 0 0 rgba(204, 255, 0, 0.4),
+        81vw 35vh 0 0 rgba(255, 43, 214, 0.38),
+        91vw 11vh 0 0 rgba(0, 240, 255, 0.5),
+        12vw 48vh 0 0 rgba(157, 77, 255, 0.35),
+        47vw 52vh 0 0 rgba(204, 255, 0, 0.35),
+        68vw 44vh 0 0 rgba(255, 43, 214, 0.32),
+        86vw 58vh 0 0 rgba(0, 240, 255, 0.38);
+    animation: acid-rain 1.35s linear infinite;
+}
+
+:root.acid .mast {
+    border-bottom-color: transparent;
+    background-image: linear-gradient(90deg, var(--acid-a), var(--acid-c), var(--acid-b), var(--acid-d), var(--acid-a));
+    background-size: 220% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    animation: tape-slick 8s linear infinite;
+}
+
+:root.acid .mast__name {
+    color: var(--acid-a);
+    text-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
+}
+
+:root.acid .mast__logo {
+    filter: hue-rotate(88deg) saturate(1.7) drop-shadow(0 0 8px var(--acid-a));
+}
+
+:root.acid .verdict,
+:root.acid .result__headline {
+    color: var(--acid-a);
+    text-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
+}
+
+:root.acid .giant__field {
+    text-shadow: 1px 0 0 color-mix(in oklab, var(--acid-b) 55%, transparent), -1px 0 0 color-mix(in oklab, var(--acid-c) 55%, transparent);
+}
+
+:root.acid .seg__btn[aria-pressed="true"],
+:root.acid .preset.is-on,
+:root.acid .modes__btn[aria-selected="true"] {
+    background: var(--acid-a);
+    color: #07030f;
+    border-color: var(--acid-a);
+}
+
+:root.acid .modes__btn[aria-selected="true"] {
+    box-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
+}
+
+:root.acid .tape {
+    background: linear-gradient(
+        90deg,
+        var(--acid-a) 0%,
+        var(--acid-c) 25%,
+        var(--acid-b) 50%,
+        var(--acid-d) 75%,
+        var(--acid-a) 100%
+    );
+    background-size: 220% 100%;
+    animation: tape-slick 9s linear infinite;
+    border-color: var(--ink);
+    box-shadow: 0 0 22px color-mix(in oklab, var(--acid-a) 45%, transparent), 0 0 48px color-mix(in oklab, var(--acid-b) 28%, transparent);
+}
+
+:root.acid .tape__label-name {
+    color: #07030f;
+    text-shadow: 0 0 0.35em #fff, 0 0 0.12em #fff;
+}
+
+:root.acid .tape__flag {
+    color: #07030f;
+    box-shadow: 3px 0 0 var(--acid-b), -3px 0 0 var(--acid-c);
+}
+
+:root.acid .combo,
+:root.acid .card {
+    background: color-mix(in oklab, var(--acid-d) 22%, var(--paper));
+    border-color: var(--acid-c);
+}
+
+:root.acid .btn-save {
+    background: var(--acid-a);
+    color: #07030f;
+    border-color: var(--acid-a);
+    box-shadow: 4px 0 0 var(--acid-b), -4px 0 0 var(--acid-c);
+}
+
+:root.acid .btn-save:hover,
+:root.acid .btn-save:focus-visible {
+    background: var(--acid-b);
+    color: #fff;
+    border-color: var(--acid-b);
+}
+
+:root.acid .ink-btn:hover,
+:root.acid .ink-btn:focus-visible,
+:root.acid .seg__btn:hover,
+:root.acid .seg__btn:focus-visible,
+:root.acid .preset:hover,
+:root.acid .preset:focus-visible {
+    background: var(--acid-a);
+    color: #07030f;
+}
+
+@keyframes oil-drift {
+    from { transform: translate(-3%, -2%) rotate(0deg); }
+    to { transform: translate(4%, 3%) rotate(7deg); }
+}
+
+@keyframes acid-rain {
+    to { transform: translateY(110vh); }
+}
+
+@keyframes tape-slick {
+    to { background-position: 220% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         scroll-behavior: auto !important;
+    }
+
+    :root.acid body.page::before,
+    :root.acid body.page::after,
+    :root.acid .mast,
+    :root.acid .tape {
+        animation: none;
     }
 }
