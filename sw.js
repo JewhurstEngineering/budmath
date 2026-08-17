@@ -1,4 +1,4 @@
-const CACHE = 'budmath-v2';
+const CACHE = 'budmath-v3';
 const SHELL = [
     './',
     './index.html',
@@ -6,8 +6,12 @@ const SHELL = [
     './app.js',
     './js/units.js',
     './js/math.js',
+    './js/ui-logic.js',
     './js/gtm.js',
     './manifest.json',
+    './budmath-logo-01.png',
+    './icon.svg',
+    './icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,16 +32,12 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
     event.respondWith(
-        caches.match(event.request).then((cached) => {
-            if (cached) return cached;
-            return fetch(event.request).then((response) => {
-                if (!response || response.status !== 200 || response.type === 'opaque') {
-                    return response;
-                }
+        fetch(event.request).then((response) => {
+            if (response && response.status === 200 && response.type !== 'opaque') {
                 const copy = response.clone();
                 caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-                return response;
-            }).catch(() => caches.match('./index.html'));
-        }),
+            }
+            return response;
+        }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html'))),
     );
 });

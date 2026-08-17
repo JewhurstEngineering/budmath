@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="72" fill="#14171a"/>
+  <rect x="56" y="56" width="400" height="400" rx="48" fill="#262b26"/>
+  <path fill="#a8ff5b" d="M256 108c-28 46-78 66-78 118a78 78 0 1 0 156 0c0-52-50-72-78-118z"/>
+  <rect x="96" y="340" width="320" height="72" rx="16" fill="#0b1410"/>
+  <text x="256" y="390" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="36" font-weight="700" fill="#a8ff5b">$/G</text>
+</svg>

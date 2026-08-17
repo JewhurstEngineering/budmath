@@ -11,7 +11,7 @@
     <!-- End Google Tag Manager -->
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
         if (localStorage.getItem('darkMode') !== 'disabled') {
             document.documentElement.classList.add('dark');
@@ -19,27 +19,37 @@
     </script>
 
     <!-- Primary Meta Tags -->
-    <title>BudMath — Dispensary Calculator Suite</title>
-    <meta name="title" content="BudMath — Dispensary Calculator Suite">
-    <meta name="description" content="Free dispensary calculator. Portion leftover ounces into eighths, quarters, and prerolls. Convert retail units, compare $/g and $/mg THC, and estimate stash days.">
-    <meta name="keywords" content="cannabis calculator, dispensary math, ounce to gram converter, eighths quarters prerolls, price per mg THC, weed calculator">
+    <title>BudMath — Weed Calculator: Eighths, Ounces &amp; $/g</title>
+    <meta name="title" content="BudMath — Weed Calculator: Eighths, Ounces & $/g">
+    <meta name="description" content="Free cannabis calculator. Split leftover ounces into eighths and prerolls, convert 28 g ounces, compare price per gram, and see how long a buy lasts. No account.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="BudMath">
 
     <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23141f16' width='32' height='32' rx='6'/%3E%3Cpath fill='%23a8ff5b' d='M16 6c-3 5-8 7-8 12a8 8 0 1 0 16 0c0-5-5-7-8-12z'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="budmath-logo-01.png">
+    <link rel="apple-touch-icon" href="budmath-logo-01.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://www.budmath.com/sitemap.xml">
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BudMath">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://www.budmath.com/">
-    <meta property="og:title" content="BudMath — Dispensary Calculator Suite">
-    <meta property="og:description" content="Portion leftover ounces, convert retail units, and compare cannabis value. Free, no account.">
+    <meta property="og:title" content="BudMath — Weed Calculator: Eighths, Ounces & $/g">
+    <meta property="og:description" content="Split ounces into eighths, convert 28 g retail units, and compare price per gram. Free, no account.">
     <meta property="og:image" content="https://www.budmath.com/budmath-social-share.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BudMath cannabis calculator comparing price per gram">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://www.budmath.com/">
-    <meta property="twitter:title" content="BudMath — Dispensary Calculator Suite">
-    <meta property="twitter:description" content="Portion leftover ounces, convert retail units, and compare cannabis value. Free, no account.">
-    <meta property="twitter:image" content="https://www.budmath.com/budmath-social-share.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BudMath — Weed Calculator: Eighths, Ounces & $/g">
+    <meta name="twitter:description" content="Split ounces into eighths, convert 28 g retail units, and compare price per gram. Free, no account.">
+    <meta name="twitter:image" content="https://www.budmath.com/budmath-social-share.png">
+    <meta name="twitter:image:alt" content="BudMath cannabis calculator comparing price per gram">
 
     <link rel="canonical" href="https://www.budmath.com/">
 
@@ -48,23 +58,80 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
     <link href="styles.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "BudMath",
-        "url": "https://www.budmath.com",
-        "description": "Dispensary calculator suite for portioning leftover flower, converting retail units, comparing price per gram and per milligram of THC, and estimating stash duration.",
-        "applicationCategory": "CalculatorApplication",
-        "operatingSystem": "Any",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        },
-        "browserRequirements": "Requires JavaScript. Works on all modern browsers."
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": "https://www.budmath.com/#website",
+                "url": "https://www.budmath.com/",
+                "name": "BudMath",
+                "description": "Free cannabis calculator for eighths, ounces, price per gram, and stash days.",
+                "inLanguage": "en-US"
+            },
+            {
+                "@type": "WebApplication",
+                "@id": "https://www.budmath.com/#app",
+                "name": "BudMath",
+                "url": "https://www.budmath.com/",
+                "description": "Cannabis calculator that splits leftover flower into eighths and prerolls, converts 28 g retail ounces, compares price per gram, and estimates how long a purchase lasts.",
+                "applicationCategory": "CalculatorApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "Requires JavaScript. Works on all modern browsers.",
+                "isAccessibleForFree": true,
+                "featureList": [
+                    "Split ounces into eighths, quarters, halves, and prerolls",
+                    "Convert grams, ounces, eighths, quarters, halves, and pounds",
+                    "Compare two prices as dollars per gram",
+                    "Estimate days remaining from what you paid"
+                ],
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                }
+            },
+            {
+                "@type": "FAQPage",
+                "@id": "https://www.budmath.com/#faq",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "How many grams are in an eighth of weed?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "3.5 grams. US shops round an ounce to 28 grams, so an eighth is 28 ÷ 8 = 3.5 g."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "How many grams are in an ounce of weed?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "28 grams on dispensary menus. A science ounce is 28.35 g; BudMath uses the 28 g retail ounce shops actually sell."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "How do I compare two cannabis prices?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Divide each price by its weight in grams. The lower dollars per gram is the better buy. BudMath Compare does that for eighths, quarters, ounces, and other retail units."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Is BudMath free?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Yes. No account. Math stays on this device. We only count which tool you used, not the numbers you typed."
+                        }
+                    }
+                ]
+            }
+        ]
     }
     </script>
 
@@ -75,8 +142,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body class="page">
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P34MQB8W"
-    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P34MQB8W"
+        height="0" width="0" style="display:none;visibility:hidden"></iframe>
+        <p class="noscript">BudMath is a free cannabis calculator for eighths, ounces, and price per gram. Enable JavaScript to run the math.</p>
+    </noscript>
+
+    <a class="skip" href="#scale">Skip to calculator</a>
 
     <div class="stage">
         <main class="scale" id="scale">
@@ -87,11 +159,10 @@
 
             <header class="scale__header">
                 <div class="brand">
-                    <i class="fas fa-cannabis brand__leaf" aria-hidden="true"></i>
-                    <div>
-                        <h1 class="brand__name">BudMath</h1>
-                        <p class="brand__tag" id="brandTag">Dispensary Scale · Portion</p>
-                    </div>
+                    <h1 class="brand__name">
+                        <img src="budmath-logo-01.png" alt="BudMath cannabis calculator" class="brand__logo" width="80" height="58">
+                    </h1>
+                    <p class="brand__tag" id="brandTag">Scale · Breakdown</p>
                 </div>
                 <button id="darkModeToggle" class="switch" type="button" aria-label="Toggle backlight" aria-pressed="true">
                     <svg class="switch__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -101,24 +172,24 @@
             </header>
 
             <nav class="modes" id="modeTabs" role="tablist" aria-label="Calculator mode">
-                <button type="button" class="modes__btn" role="tab" id="tab-portion" data-mode="portion" aria-controls="panel-portion" aria-selected="true">Portion</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-breakdown" data-mode="breakdown" aria-controls="panel-breakdown" aria-selected="true">Breakdown</button>
                 <button type="button" class="modes__btn" role="tab" id="tab-convert" data-mode="convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1">Convert</button>
-                <button type="button" class="modes__btn" role="tab" id="tab-value" data-mode="value" aria-controls="panel-value" aria-selected="false" tabindex="-1">Value</button>
-                <button type="button" class="modes__btn" role="tab" id="tab-stash" data-mode="stash" aria-controls="panel-stash" aria-selected="false" tabindex="-1">Stash</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-compare" data-mode="compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
+                <button type="button" class="modes__btn" role="tab" id="tab-lasts" data-mode="lasts" aria-controls="panel-lasts" aria-selected="false" tabindex="-1">Lasts</button>
             </nav>
 
             <div class="scale__body">
                 <form id="calcForm" novalidate>
-                    <div id="panel-portion" class="panel" role="tabpanel" data-panel="portion" aria-labelledby="tab-portion">
-                        <label class="field-label" for="amountRemaining">Amount remaining</label>
-                        <div class="seg" id="portionUnitSeg" role="group" aria-label="Input unit">
+                    <div id="panel-breakdown" class="panel" role="tabpanel" data-panel="breakdown" aria-labelledby="tab-breakdown">
+                        <label class="field-label" for="breakdownAmount">How much do you have?</label>
+                        <div class="seg" id="breakdownUnitSeg" role="group" aria-label="Input unit">
                             <button type="button" class="seg__btn" data-unit="oz" aria-pressed="true">oz</button>
                             <button type="button" class="seg__btn" data-unit="g" aria-pressed="false">g</button>
                             <button type="button" class="seg__btn" data-unit="eighth" aria-pressed="false">eighth</button>
                         </div>
                         <div class="readout-input">
-                            <input type="number" id="amountRemaining" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
-                            <span class="readout-input__unit" id="amountUnit">OZ</span>
+                            <input type="number" id="breakdownAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="1" autocomplete="off">
+                            <span class="readout-input__unit" id="breakdownUnitLabel">OZ</span>
                         </div>
 
                         <p class="field-label field-label--spaced">Preroll size</p>
@@ -132,14 +203,18 @@
                     <div id="panel-convert" class="panel hidden" role="tabpanel" data-panel="convert" aria-labelledby="tab-convert" hidden>
                         <label class="field-label" for="convertAmount">Amount</label>
                         <div class="readout-input">
-                            <input type="number" id="convertAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
+                            <input type="number" id="convertAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="1" autocomplete="off">
                         </div>
                         <div class="convert-row">
                             <div>
                                 <label class="field-label" for="convertFrom">From</label>
                                 <select id="convertFrom" class="lcd-select"></select>
                             </div>
-                            <span class="convert-arrow" aria-hidden="true">→</span>
+                            <button type="button" class="convert-flip" id="convertFlip" aria-label="Flip from and to units">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M8 7h11M19 7l-3-3M19 7l-3 3M16 17H5M5 17l3-3M5 17l3 3" />
+                                </svg>
+                            </button>
                             <div>
                                 <label class="field-label" for="convertTo">To</label>
                                 <select id="convertTo" class="lcd-select"></select>
@@ -147,57 +222,88 @@
                         </div>
                     </div>
 
-                    <div id="panel-value" class="panel hidden" role="tabpanel" data-panel="value" aria-labelledby="tab-value" hidden>
-                        <label class="field-label" for="valuePrice">Price</label>
-                        <div class="readout-input">
-                            <span class="readout-input__prefix">$</span>
-                            <input type="number" id="valuePrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.00" autocomplete="off">
-                        </div>
-                        <div class="field-split">
-                            <div>
-                                <label class="field-label field-label--spaced" for="valueAmount">Weight</label>
-                                <div class="readout-input readout-input--sm">
-                                    <input type="number" id="valueAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="3.5" autocomplete="off">
+                    <div id="panel-compare" class="panel hidden" role="tabpanel" data-panel="compare" aria-labelledby="tab-compare" hidden>
+                        <div class="deal-grid">
+                            <fieldset class="deal">
+                                <legend class="deal__legend">Option A</legend>
+                                <label class="field-label" for="compareAPrice">Price</label>
+                                <div class="readout-input">
+                                    <span class="readout-input__prefix">$</span>
+                                    <input type="number" id="compareAPrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="40" autocomplete="off">
                                 </div>
-                            </div>
-                            <div>
-                                <label class="field-label field-label--spaced" for="valueUnit">Unit</label>
-                                <select id="valueUnit" class="lcd-select"></select>
-                            </div>
-                        </div>
-                        <label class="field-label field-label--spaced" for="valueThc">THC % <span class="field-optional">(optional)</span></label>
-                        <div class="readout-input">
-                            <input type="number" id="valueThc" step="0.1" min="0" max="100" inputmode="decimal" class="readout-input__field" placeholder="22" autocomplete="off">
-                            <span class="readout-input__unit">%</span>
+                                <div class="field-split">
+                                    <div>
+                                        <label class="field-label field-label--spaced" for="compareAAmount">Weight</label>
+                                        <div class="readout-input readout-input--sm">
+                                            <input type="number" id="compareAAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="3.5" autocomplete="off">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="field-label field-label--spaced" for="compareAUnit">Unit</label>
+                                        <select id="compareAUnit" class="lcd-select"></select>
+                                    </div>
+                                </div>
+                                <label class="field-label field-label--spaced" for="compareAThc">THC % <span class="field-optional">(optional)</span></label>
+                                <div class="readout-input">
+                                    <input type="number" id="compareAThc" step="0.1" min="0" max="100" inputmode="decimal" class="readout-input__field" placeholder="22" autocomplete="off">
+                                    <span class="readout-input__unit">%</span>
+                                </div>
+                            </fieldset>
+                            <fieldset class="deal">
+                                <legend class="deal__legend">Option B <span class="field-optional">optional</span></legend>
+                                <label class="field-label" for="compareBPrice">Price</label>
+                                <div class="readout-input">
+                                    <span class="readout-input__prefix">$</span>
+                                    <input type="number" id="compareBPrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="65" autocomplete="off">
+                                </div>
+                                <div class="field-split">
+                                    <div>
+                                        <label class="field-label field-label--spaced" for="compareBAmount">Weight</label>
+                                        <div class="readout-input readout-input--sm">
+                                            <input type="number" id="compareBAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="7" autocomplete="off">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="field-label field-label--spaced" for="compareBUnit">Unit</label>
+                                        <select id="compareBUnit" class="lcd-select"></select>
+                                    </div>
+                                </div>
+                                <label class="field-label field-label--spaced" for="compareBThc">THC % <span class="field-optional">(optional)</span></label>
+                                <div class="readout-input">
+                                    <input type="number" id="compareBThc" step="0.1" min="0" max="100" inputmode="decimal" class="readout-input__field" placeholder="" autocomplete="off">
+                                    <span class="readout-input__unit">%</span>
+                                </div>
+                            </fieldset>
                         </div>
                     </div>
 
-                    <div id="panel-stash" class="panel hidden" role="tabpanel" data-panel="stash" aria-labelledby="tab-stash" hidden>
+                    <div id="panel-lasts" class="panel hidden" role="tabpanel" data-panel="lasts" aria-labelledby="tab-lasts" hidden>
                         <div class="field-split">
                             <div>
-                                <label class="field-label" for="stashAmount">Amount</label>
+                                <label class="field-label" for="lastsAmount">Amount</label>
                                 <div class="readout-input readout-input--sm">
-                                    <input type="number" id="stashAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="7" autocomplete="off">
+                                    <input type="number" id="lastsAmount" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="7" autocomplete="off">
                                 </div>
                             </div>
                             <div>
-                                <label class="field-label" for="stashUnit">Unit</label>
-                                <select id="stashUnit" class="lcd-select"></select>
+                                <label class="field-label" for="lastsUnit">Unit</label>
+                                <select id="lastsUnit" class="lcd-select"></select>
                             </div>
                         </div>
-                        <label class="field-label field-label--spaced" for="stashPrice">Price per gram</label>
+                        <label class="field-label field-label--spaced" for="lastsPaid">What you paid</label>
                         <div class="readout-input">
                             <span class="readout-input__prefix">$</span>
-                            <input type="number" id="stashPrice" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="10.00" autocomplete="off">
+                            <input type="number" id="lastsPaid" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="70" autocomplete="off">
                         </div>
-                        <label class="field-label field-label--spaced" for="stashDaily">Daily use (g)</label>
+                        <label class="field-label field-label--spaced" for="lastsDaily">Daily use (g)</label>
                         <div class="readout-input">
-                            <input type="number" id="stashDaily" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.50" autocomplete="off">
+                            <input type="number" id="lastsDaily" step="0.01" min="0" inputmode="decimal" class="readout-input__field" placeholder="0.50" autocomplete="off">
                             <span class="readout-input__unit">G/DAY</span>
                         </div>
                     </div>
 
-                    <button id="calculateBtn" class="btn-calculate" type="submit">Calculate</button>
+                    <button id="calculateBtn" class="btn-calculate" type="submit">Save result</button>
+                    <p class="save-hint">Numbers update as you type. Save result keeps a copy under Recent.</p>
                 </form>
 
                 <div id="result" class="lcd hidden" aria-live="polite" aria-atomic="true">
@@ -205,7 +311,10 @@
                 </div>
 
                 <section class="history" id="history">
-                    <h2 class="history__title">Recent</h2>
+                    <div class="history__bar">
+                        <h2 class="history__title">Recent</h2>
+                        <button type="button" class="history__clear" id="clearHistory" hidden>Clear</button>
+                    </div>
                     <div id="historyList" class="history__list"></div>
                 </section>
 
@@ -215,21 +324,42 @@
             </div>
         </main>
 
-        <section class="about" id="about">
+        <aside class="about" id="about">
             <h2 class="about__title">About BudMath</h2>
-            <p class="about__lede">A free dispensary calculator. No account. The math stays on this device.</p>
-            <p>US shops round an ounce to <strong>28 g</strong>, not 28.35. So does this scale.</p>
+            <p class="about__lede">Free cannabis calculator. Split leftover ounces into eighths and prerolls, convert 28 g ounces, compare price per gram, and see how long a buy lasts. No account.</p>
+            <p>Math stays on this device. We only count which tool you used — not the numbers you typed.</p>
+
+            <h3 class="about__kicker">The 28 g ounce</h3>
+            <p>Flower is weighed in grams, but people still buy “an eighth” or “an ounce.” US shops round <strong>1 oz = 28 g</strong> (not the science 28.35). Easy map:</p>
+            <p class="about__map">eighth 3.5 g · quarter 7 g · half 14 g · ounce 28 g</p>
+
+            <h3 class="about__kicker">What to tap</h3>
             <ul class="about__tools">
-                <li><a href="#portion"><strong>Portion</strong></a> leftover flower into ounces, halves, quarters, eighths, and prerolls.</li>
-                <li><a href="#convert"><strong>Convert</strong></a> grams, ounces, eighths, quarters, halves, and pounds either way.</li>
-                <li><a href="#value"><strong>Value</strong></a> as price per gram, and per milligram of THC if you enter a %.</li>
-                <li><a href="#stash"><strong>Stash</strong></a> days remaining at your daily use, plus cost per ounce.</li>
+                <li><a href="#breakdown"><strong>Breakdown</strong></a> — ways to split what you have. Each row is an alternative, not a stack you get all at once. Mixes are ranked by fewest bag types, then least leftover.</li>
+                <li><a href="#convert"><strong>Convert</strong></a> — same pile, different name. Eight eighths is one ounce.</li>
+                <li><a href="#compare"><strong>Compare</strong></a> — two prices, same $/g. Add the THC % on the jar for a theoretical $/mg from the label, not a dose.</li>
+                <li><a href="#lasts"><strong>Lasts</strong></a> — days left at your daily grams, from the total you paid.</li>
             </ul>
-            <p class="about__note">No menus, deals feed, or potency guesswork. If a number is not on the label, it is not in the LCD.</p>
-        </section>
+
+            <h3 class="about__kicker">Common questions</h3>
+            <dl class="faq">
+                <dt>How many grams are in an eighth of weed?</dt>
+                <dd>3.5 grams. US shops round an ounce to 28 grams, so an eighth is 28 ÷ 8 = 3.5 g.</dd>
+                <dt>How many grams are in an ounce of weed?</dt>
+                <dd>28 grams on dispensary menus. A science ounce is 28.35 g; BudMath uses the 28 g retail ounce shops actually sell.</dd>
+                <dt>How do I compare two cannabis prices?</dt>
+                <dd>Divide each price by its weight in grams. The lower dollars per gram is the better buy. BudMath Compare does that for eighths, quarters, ounces, and other retail units.</dd>
+                <dt>Is BudMath free?</dt>
+                <dd>Yes. No account. Math stays on this device. We only count which tool you used, not the numbers you typed.</dd>
+            </dl>
+
+            <h3 class="about__kicker">What it won’t do</h3>
+            <p class="about__note">No menus, deals, or “low / mid / high” potency guesses. Label THC is jar math, not how much you absorb. Estimates only — not medical or legal advice.</p>
+        </aside>
     </div>
     <script src="js/units.js"></script>
     <script src="js/math.js"></script>
+    <script src="js/ui-logic.js"></script>
     <script src="js/gtm.js"></script>
     <script src="app.js"></script>
 </body>

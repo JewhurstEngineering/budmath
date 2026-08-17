@@ -16,7 +16,9 @@ const {
     stashStats,
     toGrams,
     totalThcMg,
+    validateThc,
     valueBreakdown,
+    compareDeals,
 } = require('./math.js');
 
 describe('retail conversions', () => {
@@ -124,6 +126,45 @@ describe('value and stash', () => {
         assert.equal(result.totalCost, 84);
         assert.equal(result.costPerOz, 336);
         assert.equal(result.daysLeft, 14);
+    });
+
+    it('stashStats derives $/g from total paid', () => {
+        const result = stashStats({ grams: 7, totalPaid: 84, dailyGrams: 0.5 });
+        assert.equal(result.pricePerGram, 12);
+        assert.equal(result.totalCost, 84);
+        assert.equal(result.daysLeft, 14);
+    });
+
+    it('rejects THC above 100', () => {
+        assert.equal(validateThc(150).ok, false);
+        assert.equal(validateThc(-1).ok, false);
+        assert.equal(validateThc(22).ok, true);
+        assert.equal(validateThc(22).value, 22);
+        assert.equal(validateThc(0).value, null);
+        assert.equal(validateThc('').value, null);
+    });
+
+    it('compareDeals picks the lower $/g', () => {
+        const result = compareDeals(
+            { price: 40, grams: 3.5 },
+            { price: 65, grams: 7 },
+        );
+        assert.equal(result.winner, 'b');
+        assert.ok(result.b.perGram < result.a.perGram);
+    });
+
+    it('compareDeals ties equal $/g', () => {
+        const result = compareDeals(
+            { price: 40, grams: 3.5 },
+            { price: 80, grams: 7 },
+        );
+        assert.equal(result.winner, 'tie');
+    });
+
+    it('compareDeals skips an empty second option', () => {
+        const result = compareDeals({ price: 40, grams: 3.5 }, null);
+        assert.equal(result.b, null);
+        assert.equal(result.winner, null);
     });
 });
 

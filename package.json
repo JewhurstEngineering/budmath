@@ -1,10 +1,10 @@
 {
   "name": "budmath",
   "version": "2.0.0",
-  "description": "Counter-first dispensary calculator suite",
+  "description": "Personal buying-math for cannabis: compare prices, convert units, split an amount, estimate days left",
   "private": true,
   "scripts": {
-    "test": "node --test js/math.test.js"
+    "test": "node --test js/*.test.js"
   },
   "license": "ISC"
 }

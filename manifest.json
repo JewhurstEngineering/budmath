@@ -1,22 +1,24 @@
 {
   "name": "BudMath",
   "short_name": "BudMath",
-  "description": "Dispensary calculator suite: portion leftover flower, convert retail units, compare $/g and $/mg THC, and estimate stash days.",
-  "start_url": "./",
+  "description": "Compare cannabis prices, convert retail units, and see how long a buy lasts.",
+  "start_url": "./#breakdown",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14171a",
   "theme_color": "#1b1f1c",
   "icons": [
     {
-      "src": "apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "favicon.ico",
-      "sizes": "48x48",
-      "type": "image/x-icon"
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -248,10 +248,22 @@
         return Number(price) / mg;
     }
 
+    function validateThc(thc) {
+        if (thc === null || thc === undefined || thc === '') {
+            return { ok: true, value: null };
+        }
+        const n = Number(thc);
+        if (!Number.isFinite(n) || n < 0 || n > 100) {
+            return { ok: false, error: 'THC % must be 0–100' };
+        }
+        return { ok: true, value: n > 0 ? n : null };
+    }
+
     function valueBreakdown(input) {
         const price = input.price;
         const grams = input.grams;
-        const thcPercent = input.thcPercent;
+        const thcCheck = validateThc(input.thcPercent);
+        const thcPercent = thcCheck.ok ? thcCheck.value : null;
         const perGram = pricePerGram(price, grams);
         const result = {
             grams: Number(grams),
@@ -259,25 +271,49 @@
             perGram,
             perOz: Number.isFinite(perGram) ? perGram * GRAMS_PER_OZ : NaN,
         };
-        if (thcPercent !== undefined && thcPercent !== null && thcPercent !== '') {
-            const percent = Number(thcPercent);
-            if (Number.isFinite(percent) && percent > 0) {
-                result.thcPercent = percent;
-                result.totalMg = totalThcMg(grams, percent);
-                result.perMg = pricePerMg(price, grams, percent);
-                result.perTenMg = Number.isFinite(result.perMg) ? result.perMg * 10 : NaN;
-            }
+        if (thcPercent !== null) {
+            result.thcPercent = thcPercent;
+            result.totalMg = totalThcMg(grams, thcPercent);
+            result.perMg = pricePerMg(price, grams, thcPercent);
+            result.perTenMg = Number.isFinite(result.perMg) ? result.perMg * 10 : NaN;
         }
         return result;
     }
 
+    function isFilledDeal(input) {
+        if (!input) return false;
+        const price = Number(input.price);
+        const grams = Number(input.grams);
+        return Number.isFinite(price) && price >= 0 && Number.isFinite(grams) && grams > 0;
+    }
+
+    function compareDeals(left, right) {
+        const a = valueBreakdown(left);
+        const b = isFilledDeal(right) ? valueBreakdown(right) : null;
+        let winner = null;
+        if (b && Number.isFinite(a.perGram) && Number.isFinite(b.perGram)) {
+            if (a.perGram < b.perGram - 1e-9) winner = 'a';
+            else if (b.perGram < a.perGram - 1e-9) winner = 'b';
+            else winner = 'tie';
+        }
+        return { a, b, winner };
+    }
+
     function stashStats(input) {
         const g = Number(input.grams);
-        const rate = Number(input.pricePerGram);
         const daily = Number(input.dailyGrams);
+        let rate = Number(input.pricePerGram);
+        let totalCost = Number(input.totalPaid);
+        if (!Number.isFinite(totalCost) && Number.isFinite(g) && Number.isFinite(rate)) {
+            totalCost = g * rate;
+        }
+        if (!Number.isFinite(rate) && Number.isFinite(totalCost) && g > 0) {
+            rate = totalCost / g;
+        }
         return {
             grams: g,
-            totalCost: Number.isFinite(g) && Number.isFinite(rate) ? g * rate : NaN,
+            totalCost,
+            pricePerGram: rate,
             costPerOz: Number.isFinite(rate) ? rate * GRAMS_PER_OZ : NaN,
             daysLeft: Number.isFinite(g) && Number.isFinite(daily) && daily > 0 ? g / daily : NaN,
         };
@@ -301,7 +337,11 @@
         pricePerGram,
         totalThcMg,
         pricePerMg,
+        validateThc,
         valueBreakdown,
+        isFilledDeal,
+        compareDeals,
         stashStats,
     };
 }));
+

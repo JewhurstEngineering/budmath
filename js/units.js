@@ -1,4 +1,4 @@
-/** US retail cannabis weights. Menus and POS round an ounce to 28 g, not 28.35. */
+/** US retail cannabis weights. Menus round an ounce to 28 g, not 28.35. */
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) {
@@ -24,7 +24,19 @@
     };
 
     const UNIT_ORDER = ['g', 'oz', 'eighth', 'quarter', 'half', 'lb'];
-    const MODES = ['portion', 'convert', 'value', 'stash'];
+    const MODES = ['breakdown', 'convert', 'compare', 'lasts'];
+    const MODE_ALIASES = {
+        portion: 'breakdown',
+        value: 'compare',
+        stash: 'lasts',
+    };
+
+    function resolveMode(raw) {
+        const key = String(raw || '').replace(/^#/, '').toLowerCase();
+        if (MODES.includes(key)) return key;
+        if (MODE_ALIASES[key]) return MODE_ALIASES[key];
+        return null;
+    }
 
     return {
         GRAMS_PER_OZ,
@@ -37,5 +49,7 @@
         UNITS,
         UNIT_ORDER,
         MODES,
+        MODE_ALIASES,
+        resolveMode,
     };
 }));
