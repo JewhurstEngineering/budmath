@@ -1046,6 +1046,28 @@ body.page {
     font-size: 0.85rem;
 }
 
+.site-foot {
+    grid-column: 1 / -1;
+    margin-top: 1.75rem;
+    padding: 0.25rem 0.5rem 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+}
+
+.site-foot a {
+    color: var(--brass);
+    text-decoration: none;
+}
+
+.site-foot a:hover,
+.site-foot a:focus-visible {
+    text-decoration: underline;
+    outline: none;
+}
+
 .faq {
     margin: 0 0 0.85rem;
 }
