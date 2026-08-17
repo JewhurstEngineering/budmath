@@ -1,19 +1,21 @@
 const {
+    BAG_PREF_LABELS,
+    BAG_PREFS,
+    DEFAULT_BAG_PREF,
     DEFAULT_PREROLL_GRAMS,
     MODES,
     PREROLL_SIZES,
     UNITS,
     UNIT_ORDER,
-    combinations,
     compareDeals,
     convertAll,
     formatAmount,
     formatMoney,
-    greedyPack,
     handoffCompareFromLasts,
     handoffLastsFromDeal,
     maxUnits,
     migrateHistoryEntry,
+    preferredCombinations,
     resolveMode,
     stashStats,
     toGrams,
@@ -23,6 +25,7 @@ const {
 
 const HISTORY_KEY = 'calculationHistory';
 const PREROLL_KEY = 'prerollGrams';
+const BAG_PREF_KEY = 'preferredBag';
 const BREAKDOWN_UNIT_KEY = 'portionUnit';
 const MODE_LABELS = {
     compare: 'Compare',
@@ -47,6 +50,7 @@ const els = {};
 let mode = 'breakdown';
 let breakdownUnit = 'oz';
 let prerollGrams = DEFAULT_PREROLL_GRAMS;
+let preferredBag = DEFAULT_BAG_PREF;
 let liveTimer = 0;
 let lastHandoff = null;
 
@@ -142,20 +146,42 @@ function plural(count, singular, pluralForm) {
     return `${count} ${count === 1 ? singular : (pluralForm || `${singular}s`)}`;
 }
 
+function skuIcon(viewBox, d, evenodd) {
+    const rule = evenodd ? ' fill-rule="evenodd"' : '';
+    return `<svg viewBox="${viewBox}" fill="currentColor"${rule} aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+// Font Awesome Free 6.5.1 solid glyphs (CC BY 4.0): scale-balanced, cannabis, jar, joint.
+const SCALE_BALANCED = skuIcon('0 0 640 512', 'M384 32H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H398.4c-5.2 25.8-22.9 47.1-46.4 57.3V448H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H320 128c-17.7 0-32-14.3-32-32s14.3-32 32-32H288V153.3c-23.5-10.3-41.2-31.6-46.4-57.3H128c-17.7 0-32-14.3-32-32s14.3-32 32-32H256c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288H584.4L512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C627.2 382 574.9 416 512 416zM126.8 195.8L54.4 320H199.3L126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C242 382 189.7 416 126.8 416S11.7 382 .9 337.1z');
+const FLOWER_JAR = skuIcon('0 0 320 512', 'M32 32C32 14.3 46.3 0 64 0H256c17.7 0 32 14.3 32 32s-14.3 32-32 32H64C46.3 64 32 49.7 32 32zM0 160c0-35.3 28.7-64 64-64H256c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V160zm96 64c-17.7 0-32 14.3-32 32v96c0 17.7 14.3 32 32 32H224c17.7 0 32-14.3 32-32V256c0-17.7-14.3-32-32-32H96z', true);
+const CANNABIS = skuIcon('0 0 512 512', 'M256 0c5.3 0 10.3 2.7 13.3 7.1c15.8 23.5 36.7 63.7 49.2 109c7.2 26.4 11.8 55.2 10.4 84c11.5-8.8 23.7-16.7 35.8-23.6c41-23.3 84.4-36.9 112.2-42.5c5.2-1 10.7 .6 14.4 4.4s5.4 9.2 4.4 14.5c-5.6 27.7-19.3 70.9-42.7 111.7c-9.1 15.9-19.9 31.7-32.4 46.3c27.8 6.6 52.4 17.3 67.2 25.5c5.1 2.8 8.2 8.2 8.2 14s-3.2 11.2-8.2 14c-15.2 8.4-40.9 19.5-69.8 26.1c-20.2 4.6-42.9 7.2-65.2 4.6l8.3 33.1c1.5 6.1-.6 12.4-5.5 16.4s-11.6 4.6-17.2 1.9L280 417.2V488c0 13.3-10.7 24-24 24s-24-10.7-24-24V417.2l-58.5 29.1c-5.6 2.8-12.3 2.1-17.2-1.9s-7-10.3-5.5-16.4l8.3-33.1c-22.2 2.6-45 0-65.2-4.6c-28.9-6.6-54.6-17.6-69.8-26.1c-5.1-2.8-8.2-8.2-8.2-14s3.2-11.2 8.2-14c14.8-8.2 39.4-18.8 67.2-25.5C78.9 296.3 68.1 280.5 59 264.6c-23.4-40.8-37.1-84-42.7-111.7c-1.1-5.2 .6-10.7 4.4-14.5s9.2-5.4 14.4-4.4c27.9 5.5 71.2 19.2 112.2 42.5c12.1 6.9 24.3 14.7 35.8 23.6c-1.4-28.7 3.1-57.6 10.4-84c12.5-45.3 33.4-85.5 49.2-109c3-4.4 8-7.1 13.3-7.1z');
+const JOINT = skuIcon('0 0 640 512', 'M448 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V43c0 55.2 21.9 108.1 60.9 147.1l21 21c9 9 14.1 21.2 14.1 33.9v11c0 17.7 14.3 32 32 32s32-14.3 32-32V245c0-29.7-11.8-58.2-32.8-79.2l-21-21C463.2 117.8 448 81.2 448 43V32zM576 256c0 17.7 14.3 32 32 32s32-14.3 32-32V245c0-55.2-21.9-108.1-60.9-147.1l-21-21c-9-9-14.1-21.2-14.1-33.9V32c0-17.7-14.3-32-32-32s-32 14.3-32 32V43c0 29.7 11.8 58.2 32.8 79.2l21 21c27 27 42.2 63.6 42.2 101.8v11zM229.8 360c-4.7-2.3-10-2.7-15.2-2c-37.8 5.6-75.2 14.3-106.9 22.8C81.3 388 58.3 395.1 42 400.4c-8.2 2.7-14.7 4.9-19.2 6.5c-2.3 .8-4 1.4-5.2 1.8l-1.3 .5C6.8 412.5 0 421.4 0 432s6.8 19.5 16.3 22.7l1.3 .5c1.2 .4 3 1.1 5.2 1.8c4.5 1.6 11 3.8 19.2 6.5c16.3 5.4 39.2 12.5 65.7 19.6C160.3 497.3 228.8 512 288 512h67.3c4.1 0 6.3-5.1 3.6-8.3L256.5 380.8c-7.4-8.9-16.5-15.9-26.7-20.8zM445 512h19 51.3c4.1 0 6.3-5.1 3.6-8.3L416.5 380.8C401.3 362.5 378.8 352 355 352H336 288c-1.1 0-2.3 0-3.4 0c-4.1 0-6.2 5.1-3.5 8.3L383.5 483.2C398.7 501.5 421.2 512 445 512zm-3.9-151.7L543.5 483.2c14.6 17.5 35.9 27.9 58.6 28.7c21.1-1.1 37.9-18.6 37.9-39.9V392c0-22.1-17.9-40-40-40H444.7c-4.1 0-6.3 5.1-3.6 8.3z');
+
+const SKU_ICONS = {
+    ounces: SCALE_BALANCED,
+    halves: SCALE_BALANCED,
+    quarters: FLOWER_JAR,
+    eighths: CANNABIS,
+    prerolls: JOINT,
+};
+
 function comboLines(combo) {
     const lines = [];
-    if (combo.ounces) lines.push({ unit: 'oz', text: plural(combo.ounces, 'ounce') });
-    if (combo.halves) lines.push({ unit: 'half', text: plural(combo.halves, 'half', 'halves') });
-    if (combo.quarters) lines.push({ unit: 'qtr', text: plural(combo.quarters, 'quarter') });
-    if (combo.eighths) lines.push({ unit: '8th', text: plural(combo.eighths, 'eighth') });
-    if (combo.prerolls) lines.push({ unit: 'pre', text: plural(combo.prerolls, 'preroll') });
+    if (combo.ounces) lines.push({ sku: 'ounces', unit: 'oz', text: plural(combo.ounces, 'ounce') });
+    if (combo.halves) lines.push({ sku: 'halves', unit: 'half', text: plural(combo.halves, 'half', 'halves') });
+    if (combo.quarters) lines.push({ sku: 'quarters', unit: 'qtr', text: plural(combo.quarters, 'quarter') });
+    if (combo.eighths) lines.push({ sku: 'eighths', unit: '8th', text: plural(combo.eighths, 'eighth') });
+    if (combo.prerolls) lines.push({ sku: 'prerolls', unit: 'pre', text: plural(combo.prerolls, 'preroll') });
     return lines;
 }
 
 function ticketRows(lines) {
     return `<ul class="ticket__rows">${lines.map((line) => `
         <li class="ticket__row">
-            <span>${line.text}</span>
+            <span class="ticket__item">
+                ${line.sku ? `<span class="ticket__icon">${SKU_ICONS[line.sku]}</span>` : ''}
+                <span>${line.text}</span>
+            </span>
             ${line.unit ? `<span class="ticket__unit">${line.unit}</span>` : ''}
         </li>`).join('')}</ul>`;
 }
@@ -328,11 +354,16 @@ function renderBreakdown() {
 
     const grams = toGrams(amount, breakdownUnit);
     const max = maxUnits(grams, prerollGrams);
-    const greedy = greedyPack(grams, prerollGrams);
-    const mixed = combinations(grams, { prerollGrams, maxResults: 5 });
+    const mixed = preferredCombinations(grams, {
+        preferred: preferredBag,
+        prerollGrams,
+        maxResults: 6,
+    });
     const unitShort = UNITS[breakdownUnit].short;
-    const leftoverLine = greedy.leftover > 0
-        ? `<div class="lcd__sub">${formatAmount(greedy.leftover)} g leftover if you take the largest bags first</div>`
+    const bagLabel = BAG_PREF_LABELS[preferredBag] || preferredBag;
+    const primary = mixed[0];
+    const leftoverLine = primary && primary.leftover > 0
+        ? `<div class="lcd__sub">${formatAmount(primary.leftover)} g leftover after filling ${bagLabel}</div>`
         : '';
 
     const maxLines = comboLines(max);
@@ -346,8 +377,8 @@ function renderBreakdown() {
 
     const mixedHtml = mixed.length
         ? `<div class="ticket">
-            <div class="ticket__title"><span>Mix of sizes</span></div>
-            <p class="ticket__note">Fewest bag types first, then least leftover.</p>
+            <div class="ticket__title"><span>Using ${bagLabel}</span></div>
+            <p class="ticket__note">Fill this size first. Leftover splits into smaller bags and prerolls. Each mix is an alternative.</p>
             <div class="ticket__rows">
                 ${mixed.map((combo) => `
                     <div class="ticket-combo">
@@ -370,7 +401,7 @@ function renderBreakdown() {
 
     return {
         mode: 'breakdown',
-        inputs: { amount, unit: breakdownUnit, prerollGrams },
+        inputs: { amount, unit: breakdownUnit, prerollGrams, preferredBag },
         summary: `${formatAmount(amount)} ${breakdownUnit} → ${formatAmount(grams)} g`,
         result: grams,
     };
@@ -500,11 +531,14 @@ function restoreEntry(entry) {
         prerollGrams = PREROLL_SIZES.includes(Number(inputs.prerollGrams))
             ? Number(inputs.prerollGrams)
             : prerollGrams;
+        preferredBag = BAG_PREFS.includes(inputs.preferredBag) ? inputs.preferredBag : preferredBag;
         setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
         setSegment(els.prerollSeg, 'data-preroll', prerollGrams);
+        setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
         els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
         localStorage.setItem(BREAKDOWN_UNIT_KEY, breakdownUnit);
         localStorage.setItem(PREROLL_KEY, String(prerollGrams));
+        localStorage.setItem(BAG_PREF_KEY, preferredBag);
     } else if (nextMode === 'convert') {
         els.convertAmount.value = inputs.amount ?? '';
         els.convertFrom.value = inputs.fromUnit || 'oz';
@@ -610,6 +644,15 @@ function bindSegments() {
         debounceLive();
     });
 
+    els.bagPrefSeg.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-bag]');
+        if (!btn) return;
+        preferredBag = btn.dataset.bag;
+        localStorage.setItem(BAG_PREF_KEY, preferredBag);
+        setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
+        debounceLive();
+    });
+
     els.convertFlip.addEventListener('click', flipConvert);
     els.result.addEventListener('click', (event) => {
         const btn = event.target.closest('[data-handoff]');
@@ -678,6 +721,7 @@ function cacheEls() {
     els.breakdownAmount = $('breakdownAmount');
     els.breakdownUnitLabel = $('breakdownUnitLabel');
     els.breakdownUnitSeg = $('breakdownUnitSeg');
+    els.bagPrefSeg = $('bagPrefSeg');
     els.prerollSeg = $('prerollSeg');
     els.convertAmount = $('convertAmount');
     els.convertFrom = $('convertFrom');
@@ -758,9 +802,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (UNITS[savedUnit]) breakdownUnit = savedUnit;
     const savedPreroll = Number(localStorage.getItem(PREROLL_KEY));
     if (PREROLL_SIZES.includes(savedPreroll)) prerollGrams = savedPreroll;
+    const savedBag = localStorage.getItem(BAG_PREF_KEY);
+    if (BAG_PREFS.includes(savedBag)) preferredBag = savedBag;
 
     setSegment(els.breakdownUnitSeg, 'data-unit', breakdownUnit);
     setSegment(els.prerollSeg, 'data-preroll', prerollGrams);
+    setSegment(els.bagPrefSeg, 'data-bag', preferredBag);
     els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].short;
 
     initTheme();

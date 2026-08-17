@@ -10,6 +10,7 @@ const {
     greedyPack,
     leftoverGrams,
     maxUnits,
+    preferredCombinations,
     pricePerGram,
     pricePerMg,
     skuTypes,
@@ -101,6 +102,33 @@ describe('portion packing', () => {
         const mixed = combinations(280, { prerollGrams: 1, maxResults: 5 });
         assert.ok(mixed.length <= 5);
         assert.ok(mixed.every((combo) => skuTypes(combo) >= 2));
+    });
+
+    it('fills preferred quarters first, then smaller bags for leftover', () => {
+        const packs = preferredCombinations(27.44, { preferred: 'quarters', prerollGrams: 1, maxResults: 6 });
+        const primary = packs[0];
+        assert.equal(primary.quarters, 3);
+        assert.ok(primary.eighths >= 1 || primary.prerolls >= 1);
+        assert.ok(packs.some((combo) => combo.halves === 1 && combo.quarters === 1));
+        assert.ok(packs.some((combo) => combo.quarters === 3 && combo.eighths === 1));
+    });
+
+    it('uses smaller bags when the preferred size does not fit', () => {
+        const packs = preferredCombinations(4.5, { preferred: 'quarters', prerollGrams: 1, maxResults: 5 });
+        assert.equal(packs[0].quarters, 0);
+        assert.ok(packs.some((combo) => combo.eighths === 1 && combo.prerolls === 1));
+    });
+
+    it('regroups 3 quarters as 1 half + 1 quarter', () => {
+        const packs = preferredCombinations(21, { preferred: 'quarters', prerollGrams: 1, maxResults: 6 });
+        assert.ok(packs.some((combo) => combo.quarters === 3 && combo.halves === 0));
+        assert.ok(packs.some((combo) => combo.halves === 1 && combo.quarters === 1));
+    });
+
+    it('stays bounded on a large preferred-eighths pack', () => {
+        const packs = preferredCombinations(280, { preferred: 'eighths', prerollGrams: 1, maxResults: 6 });
+        assert.ok(packs.length <= 6);
+        assert.ok(packs[0].eighths >= 1);
     });
 });
 

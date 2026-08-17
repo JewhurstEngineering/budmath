@@ -21,6 +21,12 @@
 
     const FULL_SEARCH_GRAMS = 56;
     const SKU_KEYS = ['ounces', 'halves', 'quarters', 'eighths', 'prerolls'];
+    const BAG_STEPS = [
+        { key: 'ounces', grams: GRAMS_PER_OZ },
+        { key: 'halves', grams: GRAMS_PER_HALF },
+        { key: 'quarters', grams: GRAMS_PER_QUARTER },
+        { key: 'eighths', grams: GRAMS_PER_EIGHTH },
+    ];
 
     function roundGrams(n) {
         return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -232,6 +238,134 @@
         return withLeftover(greedyFrom(Number(totalGrams), 0, roll), totalGrams, roll);
     }
 
+    function emptyCombo() {
+        return { ounces: 0, halves: 0, quarters: 0, eighths: 0, prerolls: 0 };
+    }
+
+    function packRemainderVariants(remaining, startIndex, prerollGrams) {
+        const variants = [];
+        const smaller = BAG_STEPS.slice(startIndex);
+        function rec(i, rem, acc) {
+            if (i >= smaller.length) {
+                variants.push(fillRemainder(acc, rem, prerollGrams));
+                return;
+            }
+            const step = smaller[i];
+            const maxN = Math.floor((rem + 1e-9) / step.grams);
+            for (let n = maxN; n >= 0; n -= 1) {
+                const next = Object.assign(emptyCombo(), acc);
+                next[step.key] = n;
+                rec(i + 1, roundGrams(rem - n * step.grams), next);
+            }
+        }
+        rec(0, remaining, emptyCombo());
+        if (variants.length <= 8) return variants;
+        return variants
+            .map((combo) => ({ combo, left: leftoverGrams(remaining, combo, prerollGrams) }))
+            .sort((a, b) => a.left - b.left || packageCount(a.combo) - packageCount(b.combo))
+            .slice(0, 8)
+            .map((row) => row.combo);
+    }
+
+    function copyCombo(combo) {
+        const next = emptyCombo();
+        SKU_KEYS.forEach((key) => {
+            next[key] = combo[key] || 0;
+        });
+        return next;
+    }
+
+    function promotePreferred(count, prefIndex) {
+        const seen = new Map();
+        function add(combo) {
+            const key = comboKey(combo);
+            if (!seen.has(key)) seen.set(key, combo);
+        }
+
+        const start = emptyCombo();
+        start[BAG_STEPS[prefIndex].key] = count;
+        add(start);
+
+        let combo = start;
+        for (let i = prefIndex; i > 0; i -= 1) {
+            const here = BAG_STEPS[i];
+            const larger = BAG_STEPS[i - 1];
+            const ratio = Math.round(larger.grams / here.grams);
+            const have = combo[here.key] || 0;
+            const convert = Math.floor(have / ratio);
+            if (convert <= 0) break;
+
+            if (have - ratio > 0) {
+                const one = copyCombo(combo);
+                one[here.key] = have - ratio;
+                one[larger.key] = (one[larger.key] || 0) + 1;
+                add(one);
+            }
+
+            const all = copyCombo(combo);
+            all[here.key] = have - convert * ratio;
+            all[larger.key] = (all[larger.key] || 0) + convert;
+            add(all);
+            combo = all;
+        }
+        return Array.from(seen.values());
+    }
+
+    function preferredCombinations(totalGrams, options) {
+        const prerollGrams = (options && options.prerollGrams) || DEFAULT_PREROLL_GRAMS;
+        const maxResults = (options && options.maxResults) || 6;
+        const preferred = (options && options.preferred) || 'eighths';
+        const grams = Number(totalGrams);
+        if (!Number.isFinite(grams) || grams < 0) return [];
+
+        const found = BAG_STEPS.findIndex((step) => step.key === preferred);
+        const prefIndex = found < 0 ? 3 : found;
+        const step = BAG_STEPS[prefIndex];
+        const preferredCount = Math.floor((grams + 1e-9) / step.grams);
+        const rem = roundGrams(grams - preferredCount * step.grams);
+        const remainderVariants = packRemainderVariants(rem, prefIndex + 1, prerollGrams);
+        const bases = promotePreferred(preferredCount, prefIndex);
+
+        const unique = new Map();
+        function add(combo) {
+            const full = withLeftover(combo, grams, prerollGrams);
+            if (packageCount(full) <= 0) return;
+            const key = comboKey(full);
+            if (!unique.has(key)) unique.set(key, full);
+        }
+
+        for (const base of bases) {
+            for (const rest of remainderVariants) {
+                add({
+                    ounces: (base.ounces || 0) + (rest.ounces || 0),
+                    halves: (base.halves || 0) + (rest.halves || 0),
+                    quarters: (base.quarters || 0) + (rest.quarters || 0),
+                    eighths: (base.eighths || 0) + (rest.eighths || 0),
+                    prerolls: rest.prerolls || 0,
+                });
+            }
+        }
+
+        const primary = withLeftover(greedyFrom(grams, prefIndex, prerollGrams), grams, prerollGrams);
+        const primaryKey = comboKey(primary);
+        if (packageCount(primary) > 0 && !unique.has(primaryKey)) {
+            unique.set(primaryKey, primary);
+        }
+        const rest = Array.from(unique.values())
+            .filter((combo) => comboKey(combo) !== primaryKey)
+            .sort((a, b) => {
+                const prefDiff = (b[step.key] || 0) - (a[step.key] || 0);
+                if (prefDiff) return prefDiff;
+                if (a.leftover !== b.leftover) return a.leftover - b.leftover;
+                const typeDiff = skuTypes(a) - skuTypes(b);
+                if (typeDiff) return typeDiff;
+                return packageCount(a) - packageCount(b);
+            });
+
+        if (packageCount(primary) <= 0) return rest.slice(0, maxResults);
+        return [primary].concat(rest).slice(0, maxResults);
+    }
+
     function pricePerGram(price, grams) {
         const g = Number(grams);
         if (!Number.isFinite(g) || g <= 0) return NaN;
@@ -333,6 +467,7 @@
         skuTypes,
         packageCount,
         combinations,
+        preferredCombinations,
         greedyPack,
         pricePerGram,
         totalThcMg,

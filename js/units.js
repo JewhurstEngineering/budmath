@@ -13,6 +13,14 @@
     const GRAMS_PER_LB = GRAMS_PER_OZ * 16;
     const DEFAULT_PREROLL_GRAMS = 1;
     const PREROLL_SIZES = [0.5, 0.75, 1];
+    const BAG_PREFS = ['eighths', 'quarters', 'halves', 'ounces'];
+    const DEFAULT_BAG_PREF = 'eighths';
+    const BAG_PREF_LABELS = {
+        eighths: 'eighths',
+        quarters: 'quarters',
+        halves: 'halves',
+        ounces: 'ounces',
+    };
 
     const UNITS = {
         g: { grams: 1, label: 'g', short: 'G' },
@@ -46,6 +54,9 @@
         GRAMS_PER_LB,
         DEFAULT_PREROLL_GRAMS,
         PREROLL_SIZES,
+        BAG_PREFS,
+        DEFAULT_BAG_PREF,
+        BAG_PREF_LABELS,
         UNITS,
         UNIT_ORDER,
         MODES,

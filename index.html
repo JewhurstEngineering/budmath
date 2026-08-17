@@ -192,6 +192,14 @@
                             <span class="readout-input__unit" id="breakdownUnitLabel">OZ</span>
                         </div>
 
+                        <p class="field-label field-label--spaced">Bag size</p>
+                        <div class="seg" id="bagPrefSeg" role="group" aria-label="Preferred bag size">
+                            <button type="button" class="seg__btn" data-bag="eighths" aria-pressed="true">eighth</button>
+                            <button type="button" class="seg__btn" data-bag="quarters" aria-pressed="false">quarter</button>
+                            <button type="button" class="seg__btn" data-bag="halves" aria-pressed="false">half</button>
+                            <button type="button" class="seg__btn" data-bag="ounces" aria-pressed="false">oz</button>
+                        </div>
+
                         <p class="field-label field-label--spaced">Preroll size</p>
                         <div class="seg" id="prerollSeg" role="group" aria-label="Preroll size">
                             <button type="button" class="seg__btn" data-preroll="0.5" aria-pressed="false">0.5 g</button>
@@ -335,7 +343,7 @@
 
             <h3 class="about__kicker">What to tap</h3>
             <ul class="about__tools">
-                <li><a href="#breakdown"><strong>Breakdown</strong></a> — ways to split what you have. Each row is an alternative, not a stack you get all at once. Mixes are ranked by fewest bag types, then least leftover.</li>
+                <li><a href="#breakdown"><strong>Breakdown</strong></a> — pick a bag size (eighth, quarter, half, oz). Combos fill that size first, then split whatever is left into smaller bags and prerolls. Each row is an alternative, not a stack.</li>
                 <li><a href="#convert"><strong>Convert</strong></a> — same pile, different name. Eight eighths is one ounce.</li>
                 <li><a href="#compare"><strong>Compare</strong></a> — two prices, same $/g. Add the THC % on the jar for a theoretical $/mg from the label, not a dose.</li>
                 <li><a href="#lasts"><strong>Lasts</strong></a> — days left at your daily grams, from the total you paid.</li>
