@@ -67,13 +67,13 @@ button, input, select {
 }
 
 :root.look-tetris {
-    --paper: #9bbc0f;
-    --paper-hi: #b8d12a;
-    --ink: #0f380f;
-    --muted: #306230;
-    --rule: #306230;
-    --mustard: #0f380f;
-    --tape: #8bac0f;
+    --paper: #eef3d6;
+    --paper-hi: #f6f8e6;
+    --ink: #142414;
+    --muted: #4a6240;
+    --rule: #c5d09a;
+    --mustard: #2f5c22;
+    --tape: #e4ebc4;
     color-scheme: light;
 }
 
@@ -1295,6 +1295,33 @@ body.page {
         linear-gradient(var(--rule) 1px, transparent 1px),
         linear-gradient(90deg, var(--rule) 1px, transparent 1px);
     background-size: 16px 16px;
+}
+
+:root.look-tetris:not(.dark) body.page {
+    background-color: #7a9a2e;
+    background-image:
+        linear-gradient(rgba(20, 40, 16, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 40, 16, 0.14) 1px, transparent 1px);
+}
+
+:root.look-tetris .app,
+:root.look-tetris .about,
+:root.look-tetris .site-foot {
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--ink);
+    padding: 0.9rem 0.85rem 1.35rem;
+}
+
+:root.dark.look-tetris .app,
+:root.dark.look-tetris .about,
+:root.dark.look-tetris .site-foot {
+    background: color-mix(in oklab, var(--paper) 92%, black);
+}
+
+:root.look-tetris.play-tetris .app,
+:root.look-tetris.play-tetris .about,
+:root.look-tetris.play-tetris .site-foot {
+    background: color-mix(in oklab, var(--paper) 72%, transparent);
 }
 
 :root.look-tetris .mast__name,

@@ -88,7 +88,7 @@ const LOOK_LABELS = { plain: 'Plain', acid: 'Acid', tetris: 'Tetris', matrix: 'M
 const LOOK_META = {
     plain: { day: '#efe9db', night: '#1b1913' },
     acid: { day: '#1a0820', night: '#07030f' },
-    tetris: { day: '#9bbc0f', night: '#0a0a12' },
+    tetris: { day: '#eef3d6', night: '#0a0a12' },
     matrix: { day: '#031a0a', night: '#010301' },
 };
 const TETROMINOES = [
@@ -383,9 +383,38 @@ function livePiece() {
     return tetris.pieces[tetris.pieces.length - 1] || null;
 }
 
+function pieceLowestY(piece) {
+    return Math.max(...tetrisBlocks(piece).map((block) => block.y));
+}
+
+function canSteer(piece) {
+    if (!tetris || !tetrisPadOpen()) return true;
+    return pieceLowestY(piece) < tetris.rows * 0.75;
+}
+
+function dropInterval(piece) {
+    if (piece.fast) return 36;
+    if (!tetrisPadOpen()) return tetris.dropMs;
+    return canSteer(piece) ? 560 : 170;
+}
+
+function enterPlayMode() {
+    if (!tetris) return;
+    const keep = livePiece();
+    tetris.pieces = keep ? [keep] : [];
+    tetris.controlled = keep || null;
+    tetris.spawnIn = keep ? 1e9 : 240;
+}
+
+function exitPlayMode() {
+    if (!tetris) return;
+    tetris.spawnIn = Math.min(tetris.spawnIn, 500);
+}
+
 function nudgeLive(dx, dy, rot) {
     const piece = livePiece();
     if (!piece || !tetris || tetris.clearing.length) return false;
+    if (tetrisPadOpen() && !canSteer(piece) && (dx !== 0 || rot)) return false;
     let cells = piece.cells;
     if (rot) cells = rotateCells(cells, 1);
     const kicks = rot ? [0, -1, 1, -2, 2] : [0];
@@ -408,13 +437,17 @@ function setTetrisPadOpen(open) {
     els.tetrisPlay.setAttribute('aria-expanded', String(open));
     els.tetrisPlay.textContent = open ? 'Hide' : 'Play';
     els.tetrisStick.hidden = !open;
+    document.documentElement.classList.toggle('play-tetris', open);
     tetHold.action = null;
+    if (open) enterPlayMode();
+    else exitPlayMode();
 }
 
 function setTetrisPadVisible(on) {
     if (!els.tetrisPad) return;
     els.tetrisPad.hidden = !on;
     if (!on) setTetrisPadOpen(false);
+    document.documentElement.classList.toggle('play-tetris', false);
 }
 
 function stepHold(dt) {
@@ -461,17 +494,18 @@ function stepTetris(dt) {
         if (tetris.clearMs > 0) return;
         tetris.board = dropTetrisRows(tetris.board, tetris.clearing);
         tetris.clearing = [];
-        tetris.spawnIn = Math.min(tetris.spawnIn, 400);
+        tetris.spawnIn = Math.min(tetris.spawnIn, tetrisPadOpen() ? 500 : 400);
         return;
     }
     tetris.spawnIn -= dt;
-    if (tetris.spawnIn <= 0 && tetris.pieces.length < 4) {
+    const maxLive = tetrisPadOpen() ? 1 : 4;
+    if (tetris.spawnIn <= 0 && tetris.pieces.length < maxLive) {
         trySpawnPiece();
-        tetris.spawnIn = nextSpawnWait();
+        tetris.spawnIn = tetrisPadOpen() ? 1e9 : nextSpawnWait();
     }
     const locked = [];
     tetris.pieces.forEach((piece) => {
-        const interval = piece.fast ? 36 : tetris.dropMs;
+        const interval = dropInterval(piece);
         piece.dropAcc += dt;
         while (piece.dropAcc >= interval) {
             piece.dropAcc -= interval;
@@ -489,6 +523,9 @@ function stepTetris(dt) {
     tetris.pieces = tetris.pieces.filter((piece) => !locked.includes(piece));
     if (locked.includes(tetris.controlled)) {
         tetris.controlled = tetris.pieces[tetris.pieces.length - 1] || null;
+    }
+    if (tetrisPadOpen() && !tetris.pieces.length) {
+        tetris.spawnIn = Math.min(tetris.spawnIn, 480);
     }
     const lines = fullTetrisRows(tetris.board);
     if (lines.length) {
@@ -525,7 +562,7 @@ function paintTetris(ctx, w, h) {
     pieces.forEach((piece) => {
         tetrisBlocks(piece).forEach(({ x, y }) => {
             if (y < 0) return;
-            const color = piece === live && tetrisPadOpen() ? '#ffffff' : piece.color;
+            const color = piece === live && tetrisPadOpen() && canSteer(piece) ? '#ffffff' : piece.color;
             drawTetrominoBlock(ctx, x * cell, y * cell, cell, color);
         });
     });
