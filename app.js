@@ -283,12 +283,18 @@ function saveToHistory(ounces, grams) {
 
 function loadHistory() {
     const historyList = document.getElementById('historyList');
-    const history = JSON.parse(localStorage.getItem('calculationHistory') || '[]');
+    const stored = JSON.parse(localStorage.getItem('calculationHistory') || '[]');
+    const history = stored.filter((calc) => (
+        calc && calc.ounces != null && calc.grams != null
+    ));
+    if (history.length !== stored.length) {
+        localStorage.setItem('calculationHistory', JSON.stringify(history));
+    }
 
     historyList.innerHTML = '';
     history.forEach(calc => {
         const item = document.createElement('div');
-        item.className = 'p-2 bg-gray-50 dark:bg-gray-700 rounded text-sm text-gray-800 dark:text-gray-200 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors';
+        item.className = 'history-item p-2 bg-gray-50 dark:bg-gray-700 rounded text-sm text-gray-800 dark:text-gray-200 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors';
         item.textContent = `${calc.ounces} oz = ${calc.grams} grams (${calc.timestamp})`;
         
         // Add click handler

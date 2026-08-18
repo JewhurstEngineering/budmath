@@ -7,6 +7,7 @@ A simple, user-friendly web application that helps convert ounces to grams and c
 - Convert ounces to grams
 - Calculate different measurement combinations (ounces, halves, quarters, eighths, prerolls)
 - Dark/Light mode toggle
+- Tetris and Matrix looks (background FX on the original calculator)
 - Calculation history
 - Responsive design
 - Mobile-friendly interface
@@ -54,7 +55,8 @@ npm run build:css
 2. Enter the amount in ounces
 3. Click "Calculate" to see the conversions
 4. Toggle dark/light mode using the sun icon
-5. View calculation history at the bottom
+5. Optional: pick Tetris or Matrix from the look menu (Play on Tetris steers a piece)
+6. View calculation history at the bottom
 
 ## Features in Detail
 
@@ -66,6 +68,12 @@ npm run build:css
 ### Dark Mode
 - Toggle between light and dark themes
 - Persists user preference using localStorage
+
+### Looks
+- Default keeps the original gray/white card
+- Tetris drops NES pieces behind the card; Play opens a D-pad
+- Matrix rains glyphs behind the card
+- The calculator card stays opaque and readable
 
 ### History
 - Saves last 5 calculations
