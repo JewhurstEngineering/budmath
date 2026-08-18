@@ -83,38 +83,265 @@ function parseNumber(value) {
     return Number.isFinite(n) ? n : NaN;
 }
 
-const THEMES = ['day', 'night', 'acid'];
-const THEME_META = { day: '#efe9db', night: '#1b1913', acid: '#07030f' };
-const THEME_NEXT_LABEL = { day: 'Night', night: 'Acid', acid: 'Day' };
-const THEME_GTM = { day: 'light', night: 'dark', acid: 'acid' };
+const LOOKS = ['plain', 'acid', 'tetris', 'matrix'];
+const LOOK_LABELS = { plain: 'Plain', acid: 'Acid', tetris: 'Tetris', matrix: 'Matrix' };
+const LOOK_META = {
+    plain: { day: '#efe9db', night: '#1b1913' },
+    acid: { day: '#1a0820', night: '#07030f' },
+    tetris: { day: '#9bbc0f', night: '#0a0a12' },
+    matrix: { day: '#031a0a', night: '#010301' },
+};
+const TETROMINOES = [
+    { color: '#00f0f0', cells: [[0, 0], [1, 0], [2, 0], [3, 0]] },
+    { color: '#f0d000', cells: [[0, 0], [1, 0], [0, 1], [1, 1]] },
+    { color: '#a000f0', cells: [[0, 0], [1, 0], [2, 0], [1, 1]] },
+    { color: '#00f000', cells: [[1, 0], [2, 0], [0, 1], [1, 1]] },
+    { color: '#f00000', cells: [[0, 0], [1, 0], [1, 1], [2, 1]] },
+    { color: '#0000f0', cells: [[0, 0], [0, 1], [1, 1], [2, 1]] },
+    { color: '#f0a000', cells: [[2, 0], [0, 1], [1, 1], [2, 1]] },
+];
+const MATRIX_GLYPHS = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリギジヂビピウゥクスツヌフムユュルグズブプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789';
 
-function readStoredTheme() {
-    const stored = localStorage.getItem('theme');
-    if (THEMES.includes(stored)) return stored;
+function currentPaper() {
+    return document.documentElement.classList.contains('dark') ? 'night' : 'day';
+}
+
+function currentLook() {
+    return LOOKS.find((look) => look !== 'plain' && document.documentElement.classList.contains(`look-${look}`)) || 'plain';
+}
+
+function readStoredPaper() {
+    const paper = localStorage.getItem('paper');
+    if (paper === 'day' || paper === 'night') return paper;
+    const theme = localStorage.getItem('theme');
+    if (theme === 'night' || theme === 'acid') return 'night';
     return localStorage.getItem('darkMode') === 'enabled' ? 'night' : 'day';
 }
 
-function applyTheme(name) {
-    const theme = THEMES.includes(name) ? name : 'day';
-    const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-    document.documentElement.classList.toggle('dark', theme === 'night');
-    document.documentElement.classList.toggle('acid', theme === 'acid');
-    els.themeToggle.textContent = THEME_NEXT_LABEL[theme];
-    els.themeToggle.dataset.next = next;
-    els.themeToggle.setAttribute('aria-pressed', String(theme !== 'day'));
-    els.themeToggle.setAttribute('aria-label', `Theme ${theme}. Switch to ${next}`);
-    localStorage.setItem('theme', theme);
+function readStoredLook() {
+    const look = localStorage.getItem('look');
+    if (LOOKS.includes(look)) return look;
+    if (look === 'simpsons' || look === 'kush') return 'plain';
+    return localStorage.getItem('theme') === 'acid' ? 'acid' : 'plain';
+}
+
+function setThemeColor() {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', THEME_META[theme]);
+    const colors = LOOK_META[currentLook()] || LOOK_META.plain;
+    if (meta) meta.setAttribute('content', colors[currentPaper()]);
+}
+
+function applyPaper(paper) {
+    const next = paper === 'night' ? 'night' : 'day';
+    document.documentElement.classList.toggle('dark', next === 'night');
+    els.paperToggle.textContent = next === 'night' ? 'Day' : 'Night';
+    els.paperToggle.setAttribute('aria-pressed', String(next === 'night'));
+    els.paperToggle.setAttribute('aria-label', next === 'night' ? 'Switch to day paper' : 'Switch to night paper');
+    localStorage.setItem('paper', next);
+    setThemeColor();
+}
+
+function applyLook(look) {
+    const next = LOOKS.includes(look) ? look : 'plain';
+    LOOKS.forEach((name) => {
+        if (name === 'plain') return;
+        document.documentElement.classList.toggle(`look-${name}`, name === next);
+    });
+    els.lookLabel.textContent = LOOK_LABELS[next];
+    els.lookList.querySelectorAll('[data-look]').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.look === next));
+    });
+    localStorage.setItem('look', next);
+    setThemeColor();
+    syncFx();
+}
+
+function setLookMenuOpen(open) {
+    els.lookToggle.setAttribute('aria-expanded', String(open));
+    els.lookList.hidden = !open;
 }
 
 function initTheme() {
-    applyTheme(readStoredTheme());
-    els.themeToggle.addEventListener('click', () => {
-        const next = els.themeToggle.dataset.next || 'night';
-        applyTheme(next);
-        pushGTMEvent('theme_change', { theme_mode: THEME_GTM[next] || next });
+    applyPaper(readStoredPaper());
+    applyLook(readStoredLook());
+    els.paperToggle.addEventListener('click', () => {
+        const next = currentPaper() === 'night' ? 'day' : 'night';
+        applyPaper(next);
+        pushGTMEvent('theme_change', { theme_mode: next === 'night' ? 'dark' : 'light', look: currentLook() });
     });
+    els.lookToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setLookMenuOpen(els.lookList.hidden);
+    });
+    els.lookList.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-look]');
+        if (!btn) return;
+        applyLook(btn.dataset.look);
+        setLookMenuOpen(false);
+        pushGTMEvent('theme_change', { theme_mode: currentPaper() === 'night' ? 'dark' : 'light', look: currentLook() });
+    });
+    document.addEventListener('click', () => setLookMenuOpen(false));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setLookMenuOpen(false);
+    });
+}
+
+let fxRaf = 0;
+let fxMode = 'off';
+let fxPieces = [];
+let fxDrops = [];
+let fxW = 0;
+let fxH = 0;
+
+function reduceMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function stopFx() {
+    cancelAnimationFrame(fxRaf);
+    fxRaf = 0;
+    fxMode = 'off';
+    if (!els.fx) return;
+    els.fx.classList.add('is-off');
+    const ctx = els.fx.getContext('2d');
+    if (ctx) ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (ctx) ctx.clearRect(0, 0, els.fx.width, els.fx.height);
+}
+
+function sizeFx() {
+    const canvas = els.fx;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fxW = w;
+    fxH = h;
+    return { ctx, w, h };
+}
+
+function rotateCells(cells, turns) {
+    let out = cells.map((cell) => cell.slice());
+    for (let i = 0; i < turns; i += 1) {
+        out = out.map(([x, y]) => [y, -x]);
+    }
+    const minX = Math.min(...out.map((cell) => cell[0]));
+    const minY = Math.min(...out.map((cell) => cell[1]));
+    return out.map(([x, y]) => [x - minX, y - minY]);
+}
+
+function seedTetrominoes(w, h, cell) {
+    const count = Math.max(8, Math.round(w / 90));
+    fxPieces = Array.from({ length: count }, (_, i) => {
+        const shape = TETROMINOES[i % TETROMINOES.length];
+        const cells = rotateCells(shape.cells, i % 4);
+        return {
+            color: shape.color,
+            cells,
+            x: Math.floor(Math.random() * Math.max(1, w / cell)) * cell,
+            y: -Math.random() * h - 80,
+            speed: 0.7 + Math.random() * 1.6,
+        };
+    });
+}
+
+function drawTetrominoBlock(ctx, x, y, size, color) {
+    const s = size - 1;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.fillRect(x, y, s, 2);
+    ctx.fillRect(x, y, 2, s);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(x, y + s - 2, s, 2);
+    ctx.fillRect(x + s - 2, y, 2, s);
+}
+
+function paintTetris(ctx, w, h, moving) {
+    const cell = 16;
+    ctx.clearRect(0, 0, w, h);
+    fxPieces.forEach((piece) => {
+        if (moving) {
+            piece.y += piece.speed;
+            if (piece.y > h + 64) {
+                piece.y = -80;
+                piece.x = Math.floor(Math.random() * Math.max(1, w / cell)) * cell;
+            }
+        }
+        piece.cells.forEach(([cx, cy]) => {
+            drawTetrominoBlock(ctx, piece.x + cx * cell, piece.y + cy * cell, cell, piece.color);
+        });
+    });
+}
+
+function seedMatrix(w, h, size) {
+    const cols = Math.max(8, Math.floor(w / size));
+    fxDrops = Array.from({ length: cols }, () => Math.floor(Math.random() * -40));
+}
+
+function paintMatrix(ctx, w, h, size, moving) {
+    ctx.fillStyle = 'rgba(1, 8, 1, 0.18)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = `${size}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textBaseline = 'top';
+    fxDrops.forEach((drop, i) => {
+        const x = i * size;
+        const y = drop * size;
+        const glyph = MATRIX_GLYPHS[(i + drop + 7) % MATRIX_GLYPHS.length];
+        ctx.fillStyle = '#c8ffc8';
+        ctx.fillText(glyph, x, y);
+        ctx.fillStyle = '#1a8a32';
+        for (let t = 1; t < 12; t += 1) {
+            const trail = MATRIX_GLYPHS[(i + drop + t * 3) % MATRIX_GLYPHS.length];
+            ctx.globalAlpha = 1 - t / 14;
+            ctx.fillText(trail, x, y - t * size);
+        }
+        ctx.globalAlpha = 1;
+        if (moving) {
+            fxDrops[i] += 1;
+            if (y > h && Math.random() > 0.96) fxDrops[i] = -Math.floor(Math.random() * 20);
+        }
+    });
+}
+
+function tickFx() {
+    if (fxMode === 'off' || !els.fx) return;
+    const ctx = els.fx.getContext('2d');
+    const moving = !reduceMotion();
+    if (fxMode === 'tetris') paintTetris(ctx, fxW, fxH, moving);
+    if (fxMode === 'matrix') paintMatrix(ctx, fxW, fxH, 16, moving);
+    if (moving) fxRaf = requestAnimationFrame(tickFx);
+}
+
+function syncFx() {
+    const look = currentLook();
+    if (look !== 'tetris' && look !== 'matrix') {
+        stopFx();
+        return;
+    }
+    cancelAnimationFrame(fxRaf);
+    els.fx.classList.remove('is-off');
+    const { ctx, w, h } = sizeFx();
+    fxMode = look;
+    if (look === 'tetris') seedTetrominoes(w, h, 16);
+    if (look === 'matrix') {
+        ctx.fillStyle = '#010301';
+        ctx.fillRect(0, 0, w, h);
+        seedMatrix(w, h, 16);
+    }
+    tickFx();
+}
+
+function initFx() {
+    window.addEventListener('resize', () => {
+        if (fxMode === 'off') return;
+        syncFx();
+    });
+    syncFx();
 }
 
 function setSegment(container, attr, value) {
@@ -867,7 +1094,11 @@ function applyHash() {
 }
 
 function cacheEls() {
-    els.themeToggle = $('themeToggle');
+    els.paperToggle = $('paperToggle');
+    els.lookToggle = $('lookToggle');
+    els.lookLabel = $('lookLabel');
+    els.lookList = $('lookList');
+    els.fx = $('fx');
     els.modeTabs = $('modeTabs');
     els.breakdownAmount = $('breakdownAmount');
     els.breakdownUnitLabel = $('breakdownUnitLabel');
@@ -969,6 +1200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     els.breakdownUnitLabel.textContent = UNITS[breakdownUnit].label;
 
     initTheme();
+    initFx();
     bindModeTabs();
     bindSegments();
     bindTape();

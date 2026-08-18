@@ -46,9 +46,9 @@ button, input, select {
     color-scheme: dark;
 }
 
-:root.acid {
-    --paper: #07030f;
-    --paper-hi: #14081f;
+:root.look-acid {
+    --paper: #1a0820;
+    --paper-hi: #26102e;
     --ink: #f3ffe8;
     --muted: #d7b3ff;
     --rule: #5cffd2;
@@ -59,6 +59,50 @@ button, input, select {
     --acid-c: #00f0ff;
     --acid-d: #9d4dff;
     color-scheme: dark;
+}
+
+:root.dark.look-acid {
+    --paper: #07030f;
+    --paper-hi: #14081f;
+}
+
+:root.look-tetris {
+    --paper: #9bbc0f;
+    --paper-hi: #b8d12a;
+    --ink: #0f380f;
+    --muted: #306230;
+    --rule: #306230;
+    --mustard: #0f380f;
+    --tape: #8bac0f;
+    color-scheme: light;
+}
+
+:root.dark.look-tetris {
+    --paper: #0a0a12;
+    --paper-hi: #141422;
+    --ink: #f4f4ff;
+    --muted: #8a8ab0;
+    --rule: #2a2a48;
+    --mustard: #00f0f0;
+    --tape: #05050c;
+    color-scheme: dark;
+}
+
+:root.look-matrix,
+:root.dark.look-matrix {
+    --paper: #010301;
+    --paper-hi: #031a0a;
+    --ink: #8fe6a0;
+    --muted: #4a9a58;
+    --rule: #1a5a28;
+    --mustard: #3ecf5a;
+    --tape: #001408;
+    color-scheme: dark;
+}
+
+:root.look-matrix {
+    --paper: #03140a;
+    --paper-hi: #052010;
 }
 
 body.page {
@@ -109,7 +153,8 @@ body.page {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
     padding-bottom: 0.7rem;
     border-bottom: 2px solid var(--ink);
 }
@@ -167,19 +212,101 @@ body.page {
     color: var(--paper);
 }
 
-.ink-btn[data-next="acid"] {
-    border-color: #ccff00;
-    color: #ccff00;
-    background: transparent;
-    text-shadow: 1px 0 #ff2bd6, -1px 0 #00f0ff;
+.theme-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    flex: none;
 }
 
-.ink-btn[data-next="acid"]:hover,
-.ink-btn[data-next="acid"]:focus-visible {
-    background: #ccff00;
-    color: #07030f;
-    text-shadow: none;
+.theme-bar .ink-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    line-height: 1;
+}
+
+.look-menu {
+    position: relative;
+}
+
+.look-toggle {
+    min-width: 7.75rem;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.look-toggle::after {
+    content: "";
+    width: 0.36rem;
+    height: 0.36rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-1px) rotate(45deg);
+}
+
+.look-toggle[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(225deg);
+}
+
+.look-list {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 30;
+    min-width: 100%;
+    margin: 0;
+    padding: 0.2rem 0;
+    list-style: none;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 4px 4px 0 color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+.look-list[hidden] {
+    display: none;
+}
+
+.look-list button {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+}
+
+.look-list button[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.look-list button:hover,
+.look-list button:focus-visible {
+    background: var(--mustard);
+    color: var(--paper);
     outline: none;
+}
+
+.fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.fx.is-off {
+    display: none;
 }
 
 .ink-btn--icon {
@@ -1000,7 +1127,7 @@ body.page {
     }
 }
 
-:root.acid body.page {
+:root.look-acid body.page {
     background-color: var(--paper);
     background-image:
         radial-gradient(ellipse 80% 50% at 18% -8%, rgba(255, 43, 214, 0.28), transparent 55%),
@@ -1011,15 +1138,15 @@ body.page {
     caret-color: var(--acid-a);
 }
 
-:root.acid body.page::before,
-:root.acid body.page::after {
+:root.look-acid body.page::before,
+:root.look-acid body.page::after {
     content: "";
     position: fixed;
     pointer-events: none;
     z-index: 0;
 }
 
-:root.acid body.page::before {
+:root.look-acid body.page::before {
     inset: -35%;
     background:
         radial-gradient(ellipse 42% 34% at 28% 22%, rgba(255, 43, 214, 0.38), transparent 62%),
@@ -1029,7 +1156,7 @@ body.page {
     animation: oil-drift 16s ease-in-out infinite alternate;
 }
 
-:root.acid body.page::after {
+:root.look-acid body.page::after {
     top: -12px;
     left: 0;
     width: 3px;
@@ -1054,7 +1181,7 @@ body.page {
     animation: acid-rain 1.35s linear infinite;
 }
 
-:root.acid .mast {
+:root.look-acid .mast {
     border-bottom-color: transparent;
     background-image: linear-gradient(90deg, var(--acid-a), var(--acid-c), var(--acid-b), var(--acid-d), var(--acid-a));
     background-size: 220% 2px;
@@ -1063,38 +1190,38 @@ body.page {
     animation: tape-slick 8s linear infinite;
 }
 
-:root.acid .mast__name {
+:root.look-acid .mast__name {
     color: var(--acid-a);
     text-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
 }
 
-:root.acid .mast__logo {
+:root.look-acid .mast__logo {
     filter: hue-rotate(88deg) saturate(1.7) drop-shadow(0 0 8px var(--acid-a));
 }
 
-:root.acid .verdict,
-:root.acid .result__headline {
+:root.look-acid .verdict,
+:root.look-acid .result__headline {
     color: var(--acid-a);
     text-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
 }
 
-:root.acid .giant__field {
+:root.look-acid .giant__field {
     text-shadow: 1px 0 0 color-mix(in oklab, var(--acid-b) 55%, transparent), -1px 0 0 color-mix(in oklab, var(--acid-c) 55%, transparent);
 }
 
-:root.acid .seg__btn[aria-pressed="true"],
-:root.acid .preset.is-on,
-:root.acid .modes__btn[aria-selected="true"] {
+:root.look-acid .seg__btn[aria-pressed="true"],
+:root.look-acid .preset.is-on,
+:root.look-acid .modes__btn[aria-selected="true"] {
     background: var(--acid-a);
     color: #07030f;
     border-color: var(--acid-a);
 }
 
-:root.acid .modes__btn[aria-selected="true"] {
+:root.look-acid .modes__btn[aria-selected="true"] {
     box-shadow: 2px 0 0 var(--acid-b), -2px 0 0 var(--acid-c);
 }
 
-:root.acid .tape {
+:root.look-acid .tape {
     background: linear-gradient(
         90deg,
         var(--acid-a) 0%,
@@ -1109,42 +1236,42 @@ body.page {
     box-shadow: 0 0 22px color-mix(in oklab, var(--acid-a) 45%, transparent), 0 0 48px color-mix(in oklab, var(--acid-b) 28%, transparent);
 }
 
-:root.acid .tape__label-name {
+:root.look-acid .tape__label-name {
     color: #07030f;
     text-shadow: 0 0 0.35em #fff, 0 0 0.12em #fff;
 }
 
-:root.acid .tape__flag {
+:root.look-acid .tape__flag {
     color: #07030f;
     box-shadow: 3px 0 0 var(--acid-b), -3px 0 0 var(--acid-c);
 }
 
-:root.acid .combo,
-:root.acid .card {
+:root.look-acid .combo,
+:root.look-acid .card {
     background: color-mix(in oklab, var(--acid-d) 22%, var(--paper));
     border-color: var(--acid-c);
 }
 
-:root.acid .btn-save {
+:root.look-acid .btn-save {
     background: var(--acid-a);
     color: #07030f;
     border-color: var(--acid-a);
     box-shadow: 4px 0 0 var(--acid-b), -4px 0 0 var(--acid-c);
 }
 
-:root.acid .btn-save:hover,
-:root.acid .btn-save:focus-visible {
+:root.look-acid .btn-save:hover,
+:root.look-acid .btn-save:focus-visible {
     background: var(--acid-b);
     color: #fff;
     border-color: var(--acid-b);
 }
 
-:root.acid .ink-btn:hover,
-:root.acid .ink-btn:focus-visible,
-:root.acid .seg__btn:hover,
-:root.acid .seg__btn:focus-visible,
-:root.acid .preset:hover,
-:root.acid .preset:focus-visible {
+:root.look-acid .ink-btn:hover,
+:root.look-acid .ink-btn:focus-visible,
+:root.look-acid .seg__btn:hover,
+:root.look-acid .seg__btn:focus-visible,
+:root.look-acid .preset:hover,
+:root.look-acid .preset:focus-visible {
     background: var(--acid-a);
     color: #07030f;
 }
@@ -1162,15 +1289,83 @@ body.page {
     to { background-position: 220% 0; }
 }
 
+:root.look-tetris body.page {
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(var(--rule) 1px, transparent 1px),
+        linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+:root.look-tetris .mast__name,
+:root.look-tetris .verdict,
+:root.look-tetris .result__headline {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+:root.look-tetris .tape,
+:root.look-tetris .seg__btn,
+:root.look-tetris .preset,
+:root.look-tetris .ink-btn,
+:root.look-tetris .look-list,
+:root.look-tetris .btn-save,
+:root.look-tetris .combo,
+:root.look-tetris .card {
+    border-width: 3px;
+    border-radius: 0;
+}
+
+:root.look-tetris .tape {
+    background-color: var(--tape);
+    background-image:
+        linear-gradient(var(--rule) 1px, transparent 1px),
+        linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+:root.dark.look-tetris .seg__btn[aria-pressed="true"],
+:root.dark.look-tetris .preset.is-on,
+:root.dark.look-tetris .modes__btn[aria-selected="true"],
+:root.dark.look-tetris .btn-save {
+    background: #00f0f0;
+    color: #0a0a12;
+    border-color: #00f0f0;
+}
+
+:root.look-matrix body.page {
+    background-color: var(--paper);
+}
+
+:root.look-matrix .mast__name,
+:root.look-matrix .verdict,
+:root.look-matrix .result__headline,
+:root.look-matrix .giant__field {
+    text-shadow: none;
+}
+
+:root.look-matrix .tape {
+    background: var(--tape);
+}
+
+:root.look-matrix .seg__btn[aria-pressed="true"],
+:root.look-matrix .preset.is-on,
+:root.look-matrix .modes__btn[aria-selected="true"],
+:root.look-matrix .btn-save {
+    background: var(--mustard);
+    color: #010301;
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         scroll-behavior: auto !important;
     }
 
-    :root.acid body.page::before,
-    :root.acid body.page::after,
-    :root.acid .mast,
-    :root.acid .tape {
+    :root.look-acid body.page::before,
+    :root.look-acid body.page::after,
+    :root.look-acid .mast,
+    :root.look-acid .tape {
         animation: none;
     }
 }
+

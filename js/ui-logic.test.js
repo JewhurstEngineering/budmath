@@ -78,8 +78,11 @@ describe('html smoke', () => {
         assert.match(html, /Instrument\+Serif/);
         assert.match(html, /id="tab-lasts"/);
         assert.match(html, /id="bagPrefSeg"/);
-        assert.match(html, /id="themeToggle"/);
-        assert.match(html, /classList\.add\('acid'\)/);
+        assert.match(html, /id="paperToggle"/);
+        assert.match(html, /id="lookToggle"/);
+        assert.match(html, /id="lookList"/);
+        assert.match(html, /id="fx"/);
+        assert.match(html, /look-' \+ look/);
         assert.match(html, /rel="manifest"/);
         assert.match(html, />Save</);
         assert.match(html, /class="more"/);
@@ -96,7 +99,9 @@ describe('html smoke', () => {
         assert.match(app, /calculator_used/);
         assert.match(app, /preferredCombinations/);
         assert.match(app, /bindTape/);
-        assert.match(app, /'acid'/);
+        assert.match(app, /LOOKS/);
+        assert.match(app, /TETROMINOES/);
+        assert.match(app, /MATRIX_GLYPHS/);
         assert.match(app, /theme_mode/);
         assert.doesNotMatch(app, /ticket__icon/);
     });
@@ -112,12 +117,21 @@ describe('html smoke', () => {
         assert.match(html, /How many grams are in an eighth/);
     });
 
-    it('ships an acid theme next to day and night', () => {
+    it('ships paper toggle and fun looks', () => {
         const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-        assert.match(css, /:root\.acid/);
+        assert.match(css, /:root\.look-acid/);
+        assert.match(css, /:root\.look-tetris/);
+        assert.match(css, /:root\.look-matrix/);
         assert.match(css, /acid-rain/);
-        assert.match(app, /THEME_NEXT_LABEL/);
+        assert.match(app, /applyLook/);
+        assert.match(html, /data-look="tetris"/);
+        assert.doesNotMatch(html, /Simpsons/);
+        assert.doesNotMatch(html, /Kush/);
+        assert.doesNotMatch(css, /look-simpsons/);
+        assert.doesNotMatch(css, /look-kush/);
+        assert.doesNotMatch(html, /id="lookSelect"/);
         assert.doesNotMatch(html, /id="darkModeToggle"/);
+        assert.doesNotMatch(html, /id="themeToggle"/);
     });
 
     it('ships a 512 icon and social share image', () => {
