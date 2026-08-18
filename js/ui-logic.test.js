@@ -124,7 +124,9 @@ describe('html smoke', () => {
         assert.match(css, /:root\.look-matrix/);
         assert.match(css, /acid-rain/);
         assert.match(app, /applyLook/);
-        assert.match(html, /data-look="tetris"/);
+        assert.match(html, /id="tetrisPad"/);
+        assert.match(app, /nudgeLive/);
+        assert.match(app, /nextSpawnWait/);
         assert.doesNotMatch(html, /Simpsons/);
         assert.doesNotMatch(html, /Kush/);
         assert.doesNotMatch(css, /look-simpsons/);

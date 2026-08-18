@@ -159,6 +159,15 @@
 
     <a class="skip" href="#app">Skip to calculator</a>
     <canvas id="fx" class="fx is-off" aria-hidden="true"></canvas>
+    <div id="tetrisPad" class="tet-pad" hidden>
+        <button type="button" id="tetrisPlay" class="tet-pad__play" aria-expanded="false" aria-controls="tetrisStick">Play</button>
+        <div id="tetrisStick" class="tet-pad__stick" hidden>
+            <button type="button" class="tet-pad__btn" data-tet="rotate" aria-label="Rotate">⟳</button>
+            <button type="button" class="tet-pad__btn" data-tet="left" aria-label="Move left">◀</button>
+            <button type="button" class="tet-pad__btn" data-tet="right" aria-label="Move right">▶</button>
+            <button type="button" class="tet-pad__btn" data-tet="down" aria-label="Soft drop">▼</button>
+        </div>
+    </div>
 
     <div class="stage">
         <main class="app" id="app">
